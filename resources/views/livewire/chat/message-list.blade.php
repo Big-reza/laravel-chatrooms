@@ -10,7 +10,7 @@
         @php($previousDay = $day)
     @endif
     <div wire:key="message-{{ $message->id }}" id="msg-{{ $message->id }}" class="msg-row">
-        @include('livewire.chat._bubble', ['message' => $message, 'route' => $route, 'mine' => (int) $message->sender_id === (int) auth()->id(), 'showSender' => $showSender, 'canReply' => $canReply ?? false, 'canDelete' => (int) $message->sender_id === (int) $viewer->id ? $canDeleteOwn : $canDeleteOthers])
+        @include('livewire.chat.message-bubble', ['message' => $message, 'route' => $route, 'mine' => (int) $message->sender_id === (int) auth()->id(), 'showSender' => $showSender, 'canReply' => $canReply ?? false, 'canDelete' => (int) $message->sender_id === (int) $viewer->id ? $canDeleteOwn : $canDeleteOthers])
     </div>
 @empty
     <div class="placeholder"><div class="placeholder-icon">✦</div><h2>اولین پیام را بفرست</h2><p>یک سلام شروع خوبی است.</p></div>

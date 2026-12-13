@@ -2,11 +2,12 @@
 
 namespace App\Livewire\Concerns;
 
+use App\Support\ChatAccess;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
 /**
- * Shared composer state (text, attachment, emoji picker, reply) for direct and group chats.
- * The using component must also `use WithFileUploads` and implement messageScope().
+ * Shared composer state (text, attachment, emoji picker, reply) for direct, group and channel chats.
+ * The using component must also `use WithFileUploads` and implement messageScope() and chatScope().
  */
 trait ComposesMessages
 {
@@ -21,8 +22,17 @@ trait ComposesMessages
 
     public int $emojiCategory = 0;
 
-    /** Messages of the conversation/group this composer writes to (already authorised). */
+    /** Messages of the conversation/group/channel this composer writes to (already authorised). */
     abstract protected function messageScope(): HasMany;
+
+    /** Where this composer writes: private, group or channel (see ChatAccess::SCOPES). */
+    abstract protected function chatScope(): string;
+
+    /** The admin may close messages for this user or for everybody. */
+    public function canSendNow(): bool
+    {
+        return ChatAccess::canSend(auth()->user(), $this->chatScope());
+    }
 
     public function toggleEmojiPicker(): void
     {
@@ -75,6 +85,12 @@ trait ComposesMessages
     /** Validates the composer and stores the file; returns message attributes or null on error. */
     protected function composePayload(): ?array
     {
+        if (! $this->canSendNow()) {
+            $this->addError('message', 'ارسال پیام در این بخش توسط مدیر بسته شده است.');
+
+            return null;
+        }
+
         $this->message = trim($this->message);
 
         if (filled($this->attachment) && ! auth()->user()->canSendMedia()) {

@@ -2,6 +2,7 @@
 
 namespace App\Support;
 
+use App\Models\ChannelMessage;
 use App\Models\ChatSetting;
 use App\Models\Conversation;
 use App\Models\GroupMessage;
@@ -49,10 +50,10 @@ class ChatPurge
         }
     }
 
-    /** Delete every direct and group message (and their files), whoever wrote them. */
+    /** Delete every direct, group and channel message (and their files), whoever wrote them. */
     public static function purgeAll(): void
     {
-        foreach ([Message::class, GroupMessage::class] as $model) {
+        foreach ([Message::class, GroupMessage::class, ChannelMessage::class] as $model) {
             $model::query()->whereNotNull('attachment_path')->chunkById(200, function ($rows): void {
                 Storage::disk('local')->delete($rows->pluck('attachment_path')->all());
             });

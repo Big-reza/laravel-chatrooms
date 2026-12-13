@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\ChannelMessage;
 use App\Models\GroupMessage;
 use App\Models\Message;
 use Illuminate\Support\Facades\Storage;
@@ -24,7 +25,14 @@ class ChatMediaController
         return $this->file($message->attachment_path, $message->attachment_name, $message->attachment_mime);
     }
 
-    /** Profile and group pictures (public disk). Served here so no `storage:link` or APP_URL is needed. */
+    public function channel(ChannelMessage $message): Response
+    {
+        abort_unless($message->channel?->canView(auth()->user()), 404);
+
+        return $this->file($message->attachment_path, $message->attachment_name, $message->attachment_mime);
+    }
+
+    /** Profile, group and channel pictures (public disk). Served here so no `storage:link` or APP_URL is needed. */
     public function avatar(string $file): Response
     {
         $path = 'avatars/'.basename($file);

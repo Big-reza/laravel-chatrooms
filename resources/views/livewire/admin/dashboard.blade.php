@@ -13,6 +13,7 @@
         @can('users.manage')<a class="quick-link" href="{{ route('admin.users') }}"><strong>کاربران</strong><span>تغییر نقش، فعال و غیرفعال‌کردن حساب</span></a>@endcan
         @can('roles.manage')<a class="quick-link" href="{{ route('admin.roles') }}"><strong>نقش‌ها و دسترسی‌ها</strong><span>ساخت نقش و انتخاب اختیارات</span></a>@endcan
         @can('chats.view-any')<a class="quick-link" href="{{ route('admin.chats') }}"><strong>همهٔ گفتگوها</strong><span>مشاهدهٔ چت‌های خصوصی و گروه‌ها</span></a>@endcan
+        @can('settings.manage')<a class="quick-link" href="{{ route('admin.chat-access') }}"><strong>دسترسی گفتگو</strong><span>بستن چت برای همه یا یک کاربر، در هر بخش</span></a>@endcan
     </div>
 
     <h2 class="section-title">امکانات سامانه</h2>
