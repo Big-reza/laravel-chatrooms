@@ -18,6 +18,7 @@ beforeEach(function (): void {
 });
 
 test('a user can create a channel, write in it and see the message', function () {
+    ChatSetting::current()->update(['channel_creation_enabled' => true]);
     $creator = User::factory()->create();
     $this->actingAs($creator);
 
@@ -41,6 +42,15 @@ test('a user can create a channel, write in it and see the message', function ()
     Livewire::test(Messages::class, ['channelId' => $channel->id])
         ->assertSee('سلام کانال')
         ->assertSee('wire:poll.1s', false);
+});
+
+test('a normal user cannot create a channel while the admin has not allowed it', function () {
+    $user = User::factory()->create();
+    $this->actingAs($user);
+
+    Livewire::test(Sidebar::class)->call('startCreateChannel')->assertStatus(403);
+
+    expect(Channel::query()->count())->toBe(0);
 });
 
 test('every user can read a channel but only members can write', function () {

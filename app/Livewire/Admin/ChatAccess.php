@@ -16,11 +16,16 @@ class ChatAccess extends Component
 
     public string $search = '';
 
-    public bool $chatOpen = true;
+    /** scope => is sending open for everybody in that part? */
+    public array $open = [];
 
     public function mount(): void
     {
-        $this->chatOpen = (bool) ChatSetting::current()->chat_open;
+        $settings = ChatSetting::current();
+
+        foreach (ChatSetting::OPEN_COLUMNS as $scope => $column) {
+            $this->open[$scope] = $settings->openFor($scope);
+        }
     }
 
     public function paginationView(): string
@@ -33,13 +38,26 @@ class ChatAccess extends Component
         $this->resetPage();
     }
 
-    public function toggleChatOpen(): void
+    /** Close or open one part of the chat for everybody. */
+    public function toggleScope(string $scope): void
     {
         $this->authorizeManage();
+        abort_unless(isset(ChatSetting::OPEN_COLUMNS[$scope]), 422);
 
-        $this->chatOpen = ! $this->chatOpen;
-        ChatSetting::current()->update(['chat_open' => $this->chatOpen]);
-        $this->dispatch('toast', message: $this->chatOpen ? 'چت برای همه باز شد.' : 'چت برای همه بسته شد.');
+        $settings = ChatSetting::current();
+        $column = ChatSetting::OPEN_COLUMNS[$scope];
+        $value = ! $settings->{$column};
+        $settings->update([$column => $value]);
+
+        foreach (ChatSetting::OPEN_COLUMNS as $name => $col) {
+            $this->open[$name] = $settings->openFor($name);
+        }
+
+        $label = ChatAccessRules::SCOPES[$scope];
+
+        $this->dispatch('toast', message: $value
+            ? "ارسال پیام در «{$label}» برای همه باز شد."
+            : "ارسال پیام در «{$label}» برای همه بسته شد.");
     }
 
     public function toggleRestriction(int $userId, string $scope): void

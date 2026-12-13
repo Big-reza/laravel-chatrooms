@@ -2,13 +2,14 @@
     <header class="page-head">
         <div><span class="eyebrow">دسترسی مدیر</span><h1>همهٔ گفتگوها</h1><p>فقط مشاهده؛ پیام‌ها در این بخش تغییر نمی‌کنند.</p></div>
         <div class="search search-inline">
-            <input type="search" wire:model.live.debounce.300ms="search" placeholder="{{ $tab === 'groups' ? 'نام گروه' : 'نام یکی از کاربران' }}" aria-label="جستجو">
+            <input type="search" wire:model.live.debounce.300ms="search" placeholder="{{ match ($tab) { 'groups' => 'نام گروه', 'channels' => 'نام کانال', default => 'نام یکی از کاربران' } }}" aria-label="جستجو">
         </div>
     </header>
 
     <div class="tabs tabs-page" role="tablist">
         <button type="button" role="tab" class="tab {{ $tab === 'direct' ? 'is-active' : '' }}" wire:click="setTab('direct')">گفتگوهای خصوصی</button>
         <button type="button" role="tab" class="tab {{ $tab === 'groups' ? 'is-active' : '' }}" wire:click="setTab('groups')">گروه‌ها</button>
+        <button type="button" role="tab" class="tab {{ $tab === 'channels' ? 'is-active' : '' }}" wire:click="setTab('channels')">کانال‌ها</button>
     </div>
 
     <div class="rows">
@@ -25,7 +26,7 @@
                 <div class="card empty">گفتگویی پیدا نشد.</div>
             @endforelse
             {{ $direct->links() }}
-        @else
+        @elseif ($groups)
             @forelse ($groups as $group)
                 <a wire:key="group-{{ $group->id }}" class="row" href="{{ route('groups.show', $group) }}">
                     <div class="row-main">
@@ -38,6 +39,19 @@
                 <div class="card empty">گروهی پیدا نشد.</div>
             @endforelse
             {{ $groups->links() }}
+        @else
+            @forelse ($channels as $channel)
+                <a wire:key="channel-{{ $channel->id }}" class="row" href="{{ route('channels.show', $channel) }}">
+                    <div class="row-main">
+                        <strong>{{ $channel->name }}</strong>
+                        <p>سازنده: {{ $channel->owner?->name ?? '—' }}@if ($channel->latestMessage) · آخرین پیام از {{ $channel->latestMessage->sender->name }}@endif</p>
+                    </div>
+                    <span class="badge">{{ $channel->members_count }} عضو · {{ $channel->messages_count }} پیام</span>
+                </a>
+            @empty
+                <div class="card empty">کانالی پیدا نشد.</div>
+            @endforelse
+            {{ $channels->links() }}
         @endif
     </div>
 </section>

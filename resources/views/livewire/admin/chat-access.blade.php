@@ -3,18 +3,28 @@
         <div>
             <span class="eyebrow">کنترل گفتگو</span>
             <h1>دسترسی گفتگو</h1>
-            <p>چت را برای همه یا یک کاربر ببند و مشخص کن در کدام بخش نتواند بنویسد.</p>
+            <p>برای همه یا یک کاربر، در هر بخش جدا مشخص کن که بتواند بنویسد یا نه.</p>
         </div>
     </header>
 
+    <h2 class="section-title">بستن ارسال برای همه</h2>
     <div class="card switches">
-        <div class="setting-row">
-            <div>
-                <strong>چت برای همه باز است</strong>
-                <p>با خاموش‌کردن، فقط مدیر اصلی و نقش‌های دارای «ارسال پیام حتی وقتی چت بسته است» می‌توانند بنویسند. خواندن پیام‌ها برای همه آزاد است.</p>
+        @foreach ($scopes as $scope => $label)
+            <div class="setting-row" wire:key="scope-{{ $scope }}">
+                <div>
+                    <strong>{{ $label }}</strong>
+                    @if ($scope === 'all')
+                        <p>با خاموش‌کردن، ارسال پیام در همهٔ بخش‌ها بسته می‌شود. خواندن پیام‌ها آزاد می‌ماند.</p>
+                    @else
+                        <p>با خاموش‌کردن، همه در این بخش فقط می‌خوانند. نقش‌های دارای اجازهٔ ارسال هنگام بسته‌بودن می‌توانند بنویسند.</p>
+                    @endif
+                    @if ($scope !== 'all' && ! $open['all'])
+                        <p><span class="badge badge-muted">تا وقتی «همه‌جا» بسته است، این بخش هم بسته می‌ماند.</span></p>
+                    @endif
+                </div>
+                <button type="button" class="switch {{ $open[$scope] ? 'on' : '' }}" role="switch" aria-checked="{{ $open[$scope] ? 'true' : 'false' }}" aria-label="ارسال پیام برای همه در {{ $label }}" wire:click="toggleScope('{{ $scope }}')"><span></span></button>
             </div>
-            <button type="button" class="switch {{ $chatOpen ? 'on' : '' }}" role="switch" aria-checked="{{ $chatOpen ? 'true' : 'false' }}" aria-label="باز بودن چت برای همه" wire:click="toggleChatOpen"><span></span></button>
-        </div>
+        @endforeach
     </div>
 
     <h2 class="section-title">محدودیت هر کاربر</h2>

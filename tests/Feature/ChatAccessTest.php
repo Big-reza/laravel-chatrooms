@@ -58,15 +58,24 @@ test('a personal restriction blocks only the selected part of the chat', functio
     expect(ChatAccess::canSend($sender, 'channel'))->toBeTrue();
 });
 
-test('an admin can close and open the chat from the access page', function () {
+test('an admin can close the chat everywhere from the access page', function () {
     $admin = User::factory()->create();
     Access::makeAdmin($admin);
     $this->actingAs($admin);
 
     Livewire::test(AdminChatAccess::class)
         ->assertSee('دسترسی گفتگو')
-        ->call('toggleChatOpen')
-        ->assertSet('chatOpen', false);
+        ->call('toggleScope', 'all')
+        ->assertSet('open.all', false);
 
     expect(ChatSetting::current()->chat_open)->toBeFalse();
+});
+
+test('closing only channels stops channel messages and keeps groups open', function () {
+    $user = User::factory()->create();
+    ChatSetting::current()->update(['channel_open' => false, 'chat_open' => true]);
+
+    expect(ChatAccess::canSend($user, 'channel'))->toBeFalse();
+    expect(ChatAccess::canSend($user, 'group'))->toBeTrue();
+    expect(ChatAccess::canSend($user, 'private'))->toBeTrue();
 });

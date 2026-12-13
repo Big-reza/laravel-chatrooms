@@ -44,6 +44,10 @@ class ChatAccess
             return false;
         }
 
-        return ChatSetting::current()->chat_open || $user->can(self::SEND_ANYWAY);
+        if (! ChatSetting::current()->openFor($scope)) {
+            return $user->can(self::SEND_ANYWAY);
+        }
+
+        return true;
     }
 }

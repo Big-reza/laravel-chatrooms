@@ -12,7 +12,7 @@
     <div class="quick">
         @can('users.manage')<a class="quick-link" href="{{ route('admin.users') }}"><strong>کاربران</strong><span>تغییر نقش، فعال و غیرفعال‌کردن حساب</span></a>@endcan
         @can('roles.manage')<a class="quick-link" href="{{ route('admin.roles') }}"><strong>نقش‌ها و دسترسی‌ها</strong><span>ساخت نقش و انتخاب اختیارات</span></a>@endcan
-        @can('chats.view-any')<a class="quick-link" href="{{ route('admin.chats') }}"><strong>همهٔ گفتگوها</strong><span>مشاهدهٔ چت‌های خصوصی و گروه‌ها</span></a>@endcan
+        @can('chats.view-any')<a class="quick-link" href="{{ route('admin.chats') }}"><strong>همهٔ گفتگوها</strong><span>مشاهدهٔ چت‌های خصوصی، گروه‌ها و کانال‌ها</span></a>@endcan
         @can('settings.manage')<a class="quick-link" href="{{ route('admin.chat-access') }}"><strong>دسترسی گفتگو</strong><span>بستن چت برای همه یا یک کاربر، در هر بخش</span></a>@endcan
     </div>
 
@@ -22,6 +22,7 @@
             ['login_enabled', 'ورود کاربران', 'با خاموش‌کردن، فقط کادر مدیریت می‌تواند وارد شود.'],
             ['registration_enabled', 'ثبت‌نام کاربر جدید', 'دکمهٔ ثبت‌نام و صفحهٔ آن بسته می‌شود.'],
             ['group_creation_enabled', 'ساخت گروه برای همه', 'در حالت خاموش فقط نقش‌های دارای اجازه می‌سازند.'],
+            ['channel_creation_enabled', 'ساخت کانال برای همه', 'در حالت خاموش فقط نقش‌های دارای «ساخت کانال» می‌سازند.'],
             ['media_enabled', 'ارسال عکس و ویدیو', 'در حالت خاموش فقط نقش‌های دارای اجازه می‌فرستند.'],
         ] as [$key, $label, $hint])
             <div class="setting-row" wire:key="switch-{{ $key }}">

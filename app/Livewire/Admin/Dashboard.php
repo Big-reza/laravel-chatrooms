@@ -16,7 +16,7 @@ use Livewire\Component;
 /** Overview numbers and the global feature switches. */
 class Dashboard extends Component
 {
-    private const SWITCHES = ['login_enabled', 'registration_enabled', 'group_creation_enabled', 'media_enabled'];
+    private const SWITCHES = ['login_enabled', 'registration_enabled', 'group_creation_enabled', 'channel_creation_enabled', 'media_enabled'];
 
     public bool $purgeEnabled = false;
 
