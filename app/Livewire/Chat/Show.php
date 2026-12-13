@@ -50,6 +50,11 @@ class Show extends Component
         return $this->conversation()->messages();
     }
 
+    protected function chatScope(): string
+    {
+        return 'private';
+    }
+
     private function conversation(): Conversation
     {
         $conversation = Conversation::query()->findOrFail($this->conversationId);
@@ -65,6 +70,7 @@ class Show extends Component
 
         return view('livewire.chat.show', [
             'recipient' => $recipient,
+            'canSend' => $this->canSendNow(),
             'emojiCategories' => $this->emojiPickerOpen ? $this->emojiCategories() : [],
         ])->layout('layouts.chat', ['title' => $recipient->name]);
     }

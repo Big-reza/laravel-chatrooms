@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\User;
 use App\Support\Access;
+use Illuminate\Contracts\View\View;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Routing\Controller;
@@ -17,7 +18,7 @@ use Illuminate\Routing\Controller;
  */
 class SetupController extends Controller
 {
-    public function show(): \Illuminate\Contracts\View\View|RedirectResponse
+    public function show(): View|RedirectResponse
     {
         if (! Access::needsSetup()) {
             return redirect()->route('home');

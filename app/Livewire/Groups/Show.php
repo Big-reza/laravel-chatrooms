@@ -6,7 +6,6 @@ use App\Livewire\Concerns\ComposesMessages;
 use App\Models\Group;
 use App\Models\User;
 use Illuminate\Database\Eloquent\Relations\HasMany;
-use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\Rule;
 use Livewire\Attributes\Locked;
@@ -169,6 +168,11 @@ class Show extends Component
         return $this->group()->messages();
     }
 
+    protected function chatScope(): string
+    {
+        return 'group';
+    }
+
     private function group(): Group
     {
         $group = Group::query()->findOrFail($this->groupId);
@@ -194,6 +198,7 @@ class Show extends Component
             'canManageMembers' => $group->canManageMembers($user),
             'canDelete' => $group->canDelete($user),
             'canLeave' => $isMember && ! $group->isOwner($user),
+            'canSend' => $this->canSendNow(),
             'emojiCategories' => $this->emojiPickerOpen ? $this->emojiCategories() : [],
         ])->layout('layouts.chat', ['title' => $group->name, 'back' => route('home', ['tab' => 'groups'])]);
     }

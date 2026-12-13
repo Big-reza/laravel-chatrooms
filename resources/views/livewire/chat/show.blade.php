@@ -9,6 +9,10 @@
             </div>
         </header>
         <livewire:chat.messages :conversation-id="$conversationId" :key="'conversation-'.$conversationId" />
-        @include('livewire.chat._composer')
+        @if ($canSend)
+            @include('livewire.chat.composer')
+        @else
+            <div class="readonly"><span>ارسال پیام در این بخش توسط مدیر بسته شده است.</span></div>
+        @endif
     </section>
 </div>

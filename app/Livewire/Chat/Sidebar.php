@@ -2,11 +2,14 @@
 
 namespace App\Livewire\Chat;
 
+use App\Models\Channel;
+use App\Models\ChannelMessage;
 use App\Models\Conversation;
 use App\Models\Group;
 use App\Models\GroupMessage;
 use App\Models\Message;
 use App\Models\User;
+use App\Support\ChatPurge;
 use Carbon\CarbonInterface;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
@@ -33,6 +36,12 @@ class Sidebar extends Component
 
     public bool $creating = false;
 
+    public bool $creatingChannel = false;
+
+    public string $channelName = '';
+
+    public string $channelDescription = '';
+
     public string $groupName = '';
 
     public array $groupMembers = [];
@@ -43,7 +52,12 @@ class Sidebar extends Component
     {
         $this->activeType = $activeType;
         $this->activeId = $activeId;
-        $this->tab = $activeType === 'group' || ($activeType === '' && request()->query('tab') === 'groups') ? 'groups' : 'chats';
+        $this->tab = match (true) {
+            $activeType === 'channel' => 'channels',
+            $activeType === 'group',
+            $activeType === '' && request()->query('tab') === 'groups' => 'groups',
+            default => 'chats',
+        };
     }
 
     public function startCreate(): void
@@ -51,6 +65,7 @@ class Sidebar extends Component
         abort_unless(auth()->user()->canCreateGroups(), 403);
         $this->reset('groupName', 'groupMembers', 'memberSearch');
         $this->resetValidation();
+        $this->creatingChannel = false;
         $this->tab = 'groups';
         $this->creating = true;
     }
@@ -58,6 +73,45 @@ class Sidebar extends Component
     public function cancelCreate(): void
     {
         $this->creating = false;
+    }
+
+    public function startCreateChannel(): void
+    {
+        abort_unless(auth()->user()->canCreateChannels(), 403);
+        $this->reset('channelName', 'channelDescription');
+        $this->resetValidation();
+        $this->creating = false;
+        $this->tab = 'channels';
+        $this->creatingChannel = true;
+    }
+
+    public function cancelCreateChannel(): void
+    {
+        $this->creatingChannel = false;
+    }
+
+    public function createChannel(): void
+    {
+        $me = auth()->user();
+        abort_unless($me->canCreateChannels(), 403);
+
+        $data = $this->validate([
+            'channelName' => ['required', 'string', 'min:2', 'max:100'],
+            'channelDescription' => ['nullable', 'string', 'max:255'],
+        ], [], ['channelName' => 'نام کانال', 'channelDescription' => 'توضیح کانال']);
+
+        $channel = DB::transaction(function () use ($me, $data): Channel {
+            $channel = Channel::query()->create([
+                'created_by' => $me->id,
+                'name' => trim($data['channelName']),
+                'description' => filled($data['channelDescription'] ?? null) ? trim($data['channelDescription']) : null,
+            ]);
+            $channel->members()->sync([$me->id]);
+
+            return $channel;
+        });
+
+        $this->redirectRoute('channels.show', ['channel' => $channel->id]);
     }
 
     public function createGroup(): void
@@ -86,7 +140,7 @@ class Sidebar extends Component
     /** Called by wire:poll. Re-renders only when a chat, group or user actually changed. */
     public function poll(): void
     {
-        \App\Support\ChatPurge::runIfDue(); // the timed purge must still fire for people sitting on the menu
+        ChatPurge::runIfDue(); // the timed purge must still fire for people sitting on the menu
 
         $signature = $this->signature();
 
@@ -118,10 +172,14 @@ class Sidebar extends Component
         $groupMessages = GroupMessage::query()->whereIn('group_id', $groupIds)->toBase()
             ->selectRaw('count(*) as c, max(id) as m')->first();
         $members = DB::table('group_user')->whereIn('group_id', $groupIds)->count();
+        $channelIds = auth()->user()->channels()->select('channels.id');
+        $channels = Channel::query()->toBase()->selectRaw('count(*) as c, max(updated_at) as m')->first();
+        $channelMessages = ChannelMessage::query()->whereIn('channel_id', $channelIds)->toBase()
+            ->selectRaw('count(*) as c, max(id) as m')->first();
         $users = User::query()->where('is_active', true)->toBase()
             ->selectRaw('count(*) as c, max(updated_at) as m')->first();
 
-        return md5(json_encode([$conversations, $messages, $groups, $groupMessages, $members, $users]));
+        return md5(json_encode([$conversations, $messages, $groups, $groupMessages, $members, $channels, $channelMessages, $users]));
     }
 
     /** Short timestamp: time for today, date otherwise. */
@@ -147,7 +205,7 @@ class Sidebar extends Component
 
     public function render()
     {
-        \App\Support\ChatPurge::runIfDue();
+        ChatPurge::runIfDue();
         $this->lastSignature = $this->signature();
 
         $me = auth()->user();
@@ -158,6 +216,7 @@ class Sidebar extends Component
         $recent = collect();
         $others = collect();
         $groups = collect();
+        $channels = collect();
         $candidates = collect();
 
         if ($this->tab === 'chats') {
@@ -185,7 +244,7 @@ class Sidebar extends Component
                 ->orderBy('name')
                 ->limit(50)
                 ->get();
-        } else {
+        } elseif ($this->tab === 'groups') {
             $groups = $me->groups()
                 ->with('latestMessage.sender:id,name')
                 ->withCount('members')
@@ -193,6 +252,17 @@ class Sidebar extends Component
                 ->filter(fn (Group $g) => $matches($g->name))
                 ->sortByDesc(fn (Group $g) => ($g->latestMessage?->created_at ?? $g->created_at)->getTimestamp())
                 ->values();
+        } else {
+            $channels = Channel::query()
+                ->with('latestMessage.sender:id,name')
+                ->withCount('members')
+                ->withExists(['members as is_member' => fn ($q) => $q->where('users.id', $myId)])
+                ->withMax('messages as latest_at', 'created_at')
+                ->when($term !== '', fn ($q) => $q->where('name', 'like', '%'.$term.'%'))
+                ->orderByDesc('latest_at')
+                ->orderByDesc('id')
+                ->limit(100)
+                ->get();
         }
 
         if ($this->creating) {
@@ -209,8 +279,10 @@ class Sidebar extends Component
             'recent' => $recent,
             'others' => $others,
             'groups' => $groups,
+            'channels' => $channels,
             'candidates' => $candidates,
             'canCreate' => $me->canCreateGroups(),
+            'canCreateChannel' => $me->canCreateChannels(),
         ]);
     }
 }

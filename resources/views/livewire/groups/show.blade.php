@@ -14,8 +14,10 @@
 
         <livewire:groups.messages :group-id="$groupId" :key="'group-messages-'.$groupId" />
 
-        @if ($isMember)
-            @include('livewire.chat._composer')
+        @if ($isMember && $canSend)
+            @include('livewire.chat.composer')
+        @elseif ($isMember)
+            <div class="readonly"><span>ارسال پیام در این بخش توسط مدیر بسته شده است.</span></div>
         @else
             <div class="readonly">
                 <span>فقط مشاهده — تو عضو این گروه نیستی.</span>

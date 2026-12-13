@@ -2,12 +2,13 @@
 
 namespace App\Livewire\Admin;
 
+use App\Models\Channel;
 use App\Models\Conversation;
 use App\Models\Group;
 use Livewire\Component;
 use Livewire\WithPagination;
 
-/** Read-only overview of every private chat and group. */
+/** Read-only overview of every private chat, group and channel. */
 class Chats extends Component
 {
     use WithPagination;
@@ -28,7 +29,7 @@ class Chats extends Component
 
     public function setTab(string $tab): void
     {
-        $this->tab = $tab === 'groups' ? 'groups' : 'direct';
+        $this->tab = in_array($tab, ['direct', 'groups', 'channels'], true) ? $tab : 'direct';
         $this->resetPage();
     }
 
@@ -52,7 +53,13 @@ class Chats extends Component
                 ->latest()->paginate(15)
             : null;
 
-        return view('livewire.admin.chats', ['direct' => $direct, 'groups' => $groups])
+        $channels = $this->tab === 'channels'
+            ? Channel::query()->with(['owner:id,name', 'latestMessage.sender:id,name'])->withCount('members', 'messages')
+                ->when($term !== '', fn ($q) => $q->where('name', 'like', "%{$term}%"))
+                ->latest()->paginate(15)
+            : null;
+
+        return view('livewire.admin.chats', ['direct' => $direct, 'groups' => $groups, 'channels' => $channels])
             ->layout('layouts.chat', ['title' => 'همهٔ گفتگوها', 'back' => route('admin.dashboard')]);
     }
 }

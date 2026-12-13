@@ -305,3 +305,13 @@ button:disabled { opacity: .5; cursor: not-allowed; }
 .jump-latest[hidden] { display: none; }
 .jump-latest:hover { background: var(--brand-soft); }
 .jump-latest svg { width: 20px; height: 20px; }
+
+/* ---------- Channels ---------- */
+.channel-head { display: flex; align-items: center; gap: 12px; padding: 12px 16px; border-bottom: 1px solid var(--line); background: linear-gradient(135deg, color-mix(in srgb, var(--brand) 10%, var(--surface)), var(--surface) 70%); }
+.channel-cover { display: grid; place-items: center; flex: 0 0 auto; width: 46px; height: 46px; border-radius: 16px; background: linear-gradient(145deg, var(--brand), #8b80ff); color: #fff; font-size: 22px; font-weight: 800; box-shadow: 0 8px 18px color-mix(in srgb, var(--brand) 35%, transparent); }
+.channel-cover-sm { width: 64px; height: 64px; border-radius: 20px; font-size: 26px; }
+.channel-panel .messages { background: color-mix(in srgb, var(--brand) 3%, var(--surface-2)); }
+.chip { min-width: 62px; min-height: 30px; padding: 0 12px; border: 1px solid var(--line); border-radius: 999px; background: var(--ok-soft); color: var(--ok); font-size: 12px; font-weight: 700; }
+.chip:hover { border-color: currentColor; }
+.chip.is-closed { background: var(--danger-soft); color: var(--danger); }
+.access-search { margin-bottom: 12px; }

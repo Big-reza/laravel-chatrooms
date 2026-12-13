@@ -17,12 +17,15 @@ class Access
         'users.manage' => ['مدیریت کاربران (نقش و فعال/غیرفعال)', 'پنل مدیریت'],
         'roles.manage' => ['مدیریت نقش‌ها', 'پنل مدیریت'],
         'settings.manage' => ['تنظیمات سامانه (ورود، ثبت‌نام و ...)', 'پنل مدیریت'],
-        'chats.view-any' => ['مشاهدهٔ همهٔ گفتگوها و گروه‌ها', 'گفتگو'],
+        'chats.view-any' => ['مشاهدهٔ همهٔ گفتگوها، گروه‌ها و کانال‌ها', 'گفتگو'],
+        'chat.send' => ['ارسال پیام حتی وقتی چت بسته است', 'گفتگو'],
         'media.send' => ['ارسال عکس و ویدیو (حتی هنگام بسته بودن)', 'گفتگو'],
         'groups.create' => ['ساخت گروه (حتی هنگام بسته بودن)', 'گروه‌ها'],
         'groups.rename-any' => ['تغییر نام هر گروه', 'گروه‌ها'],
         'groups.members-any' => ['افزودن و حذف عضو در هر گروه', 'گروه‌ها'],
         'groups.delete-any' => ['حذف هر گروه', 'گروه‌ها'],
+        'channels.create' => ['ساخت کانال (حتی هنگام بسته بودن)', 'کانال‌ها'],
+        'channels.manage-any' => ['مدیریت هر کانال (نام، اعضا، حذف)', 'کانال‌ها'],
         'messages.delete-own' => ['حذف پیام‌های خودش', 'پیام‌ها'],
         'messages.delete-any' => ['حذف پیام‌های دیگران', 'پیام‌ها'],
     ];
@@ -31,7 +34,7 @@ class Access
     public const DEFAULT_ROLES = [
         'user' => ['messages.delete-own'],
         'group-creator' => ['groups.create', 'messages.delete-own'],
-        'group-manager' => ['groups.create', 'groups.rename-any', 'groups.members-any', 'groups.delete-any', 'messages.delete-own', 'messages.delete-any'],
+        'group-manager' => ['groups.create', 'groups.rename-any', 'groups.members-any', 'groups.delete-any', 'channels.create', 'channels.manage-any', 'messages.delete-own', 'messages.delete-any'],
         'moderator' => ['admin.access', 'chats.view-any', 'messages.delete-own', 'messages.delete-any'],
         'admin' => [],
     ];

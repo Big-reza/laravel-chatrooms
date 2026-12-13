@@ -1,13 +1,14 @@
-<aside class="side" @unless ($creating) wire:poll.5s="poll" @endunless>
+<aside class="side" @unless ($creating || $creatingChannel) wire:poll.1s="poll" @endunless>
     <header class="side-head">
         <div class="tabs" role="tablist">
             <button type="button" role="tab" aria-selected="{{ $tab === 'chats' ? 'true' : 'false' }}" class="tab {{ $tab === 'chats' ? 'is-active' : '' }}" wire:click="$set('tab', 'chats')">گفتگوها</button>
             <button type="button" role="tab" aria-selected="{{ $tab === 'groups' ? 'true' : 'false' }}" class="tab {{ $tab === 'groups' ? 'is-active' : '' }}" wire:click="$set('tab', 'groups')">گروه‌ها</button>
+            <button type="button" role="tab" aria-selected="{{ $tab === 'channels' ? 'true' : 'false' }}" class="tab {{ $tab === 'channels' ? 'is-active' : '' }}" wire:click="$set('tab', 'channels')">کانال‌ها</button>
         </div>
-        @unless ($creating)
+        @unless ($creating || $creatingChannel)
             <div class="search">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg>
-                <input type="search" wire:model.live.debounce.250ms="search" placeholder="{{ $tab === 'groups' ? 'جستجوی گروه' : 'جستجوی کاربر یا گفتگو' }}" aria-label="جستجو">
+                <input type="search" wire:model.live.debounce.250ms="search" placeholder="{{ match ($tab) { 'groups' => 'جستجوی گروه', 'channels' => 'جستجوی کانال', default => 'جستجوی کاربر یا گفتگو' } }}" aria-label="جستجو">
             </div>
         @endunless
     </header>
@@ -41,6 +42,25 @@
                 <button type="submit" class="btn btn-primary">ساخت گروه</button>
             </div>
         </form>
+    @elseif ($creatingChannel)
+        <form class="create" wire:submit="createChannel">
+            <h3>کانال جدید</h3>
+            <label class="field">
+                <span>نام کانال</span>
+                <input class="input" wire:model="channelName" maxlength="100" required autofocus>
+                @error('channelName')<small class="error">{{ $message }}</small>@enderror
+            </label>
+            <label class="field">
+                <span>توضیح کانال (اختیاری)</span>
+                <input class="input" wire:model="channelDescription" maxlength="255">
+                @error('channelDescription')<small class="error">{{ $message }}</small>@enderror
+            </label>
+            <p class="hint">کانال عمومی است؛ همه پیام‌ها را می‌خوانند و اعضا می‌نویسند.</p>
+            <div class="actions">
+                <button type="button" class="btn btn-ghost" wire:click="cancelCreateChannel">انصراف</button>
+                <button type="submit" class="btn btn-primary">ساخت کانال</button>
+            </div>
+        </form>
     @elseif ($tab === 'chats')
         <div class="list">
             @foreach ($recent as $row)
@@ -68,7 +88,7 @@
                 <div class="empty">کاربری پیدا نشد.</div>
             @endif
         </div>
-    @else
+    @elseif ($tab === 'groups')
         <div class="list">
             @if ($canCreate)
                 <button type="button" class="new-group" wire:click="startCreate">
@@ -85,6 +105,26 @@
                 </a>
             @empty
                 <div class="empty">هنوز عضو گروهی نیستی.</div>
+            @endforelse
+        </div>
+    @else
+        <div class="list">
+            @if ($canCreateChannel)
+                <button type="button" class="new-group" wire:click="startCreateChannel">
+                    <span class="new-group-icon">#</span> ساخت کانال جدید
+                </button>
+            @endif
+            @forelse ($channels as $channel)
+                <a wire:key="channel-{{ $channel->id }}" wire:navigate class="item {{ $activeType === 'channel' && $activeId === (int) $channel->id ? 'is-active' : '' }}" href="{{ route('channels.show', $channel) }}">
+                    <x-avatar :name="$channel->name" :photo="$channel->avatarUrl()" :group="true" />
+                    <div class="item-body">
+                        <div class="item-top"><strong>{{ $channel->name }}</strong><time>{{ $this->stamp($channel->latestMessage?->created_at) }}</time></div>
+                        <p>{{ $channel->description ?: ($channel->latestMessage ? ($channel->latestMessage->sender?->name.': '.(filled($channel->latestMessage->body) ? \Illuminate\Support\Str::limit(str_replace("\n", ' ', $channel->latestMessage->body), 50) : '📎 پیوست')) : $channel->members_count.' عضو') }}</p>
+                    </div>
+                    @if ($channel->is_member)<span class="badge badge-muted">عضو</span>@endif
+                </a>
+            @empty
+                <div class="empty">هنوز کانالی ساخته نشده است.</div>
             @endforelse
         </div>
     @endif

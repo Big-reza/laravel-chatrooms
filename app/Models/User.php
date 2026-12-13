@@ -11,7 +11,6 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 use Illuminate\Support\Carbon;
-use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use Spatie\Permission\Models\Role;
 use Spatie\Permission\Traits\HasRoles;
@@ -116,6 +115,11 @@ class User extends Authenticatable
         return ChatSetting::current()->media_enabled || $this->can('media.send');
     }
 
+    public function canCreateChannels(): bool
+    {
+        return ChatSetting::current()->channel_creation_enabled || $this->can('channels.create');
+    }
+
     public function conversationsAsFirstUser(): HasMany
     {
         return $this->hasMany(Conversation::class, 'user_one_id');
@@ -134,5 +138,15 @@ class User extends Authenticatable
     public function groups(): BelongsToMany
     {
         return $this->belongsToMany(Group::class)->withTimestamps();
+    }
+
+    public function channels(): BelongsToMany
+    {
+        return $this->belongsToMany(Channel::class)->withTimestamps();
+    }
+
+    public function restrictions(): HasMany
+    {
+        return $this->hasMany(ChatRestriction::class);
     }
 }
