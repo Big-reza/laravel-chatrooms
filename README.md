@@ -16,10 +16,30 @@ A Persian-language chat platform with private messages, groups, photo and video 
 - Message replies and deletion
 - Admin panel: dashboard, users, roles, and conversation review
 - Built-in roles: admin, moderator, group manager, group creator, and user
-- Switches for login, registration, group creation, and media sharing
+- Switches for login, registration, group creation, channel creation, and media sharing
+- Channels with ownership and membership
+- Per-scope chat access control for private chats, groups, and channels
 - Scheduled wipe of all messages, with no cron job required
 - Account activation and deactivation
 - Two-factor authentication and light/dark mode
+
+## Screenshots
+
+### Admin dashboard
+
+![Admin dashboard](screenshots/02-dashboard.png)
+
+### Roles and permissions
+
+![Roles and permissions](screenshots/03-roles.png)
+
+### Chat access control
+
+![Chat access control](screenshots/01-chat-access.png)
+
+### All conversations (channels tab)
+
+![All conversations channels tab](screenshots/04-chats-channels.png)
 
 ## Tech Stack
 
