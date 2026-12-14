@@ -70,6 +70,79 @@
     // Ids of the viewer's own, confirmed messages currently in the list.
     const ownIds = (el) => [...el.querySelectorAll('.msg.out[data-msg-id]')].map((node) => Number(node.dataset.msgId));
 
+    // Same fenced-code split as the server (app/Support/ChatMarkup.php), so a message that is
+    // still sending already shows its code in a box instead of raw ``` text.
+    const FENCE = '```';
+
+    const makeCodeBox = (text) => {
+        const box = document.createElement('div');
+        box.className = 'msg-code';
+
+        const head = document.createElement('div');
+        head.className = 'msg-code-head';
+
+        const tag = document.createElement('span');
+        tag.textContent = 'کد';
+
+        const copy = document.createElement('button');
+        copy.type = 'button';
+        copy.className = 'msg-code-copy';
+        copy.dataset.copyCode = '1';
+        copy.textContent = 'کپی';
+
+        head.append(tag, copy);
+
+        const pre = document.createElement('pre');
+        const code = document.createElement('code');
+        code.textContent = text;
+        pre.append(code);
+
+        box.append(head, pre);
+
+        return box;
+    };
+
+    const buildBody = (text) => {
+        const body = document.createElement('div');
+        body.className = 'msg-body';
+
+        const addText = (part) => {
+            if (part.trim() === '') return;
+
+            const paragraph = document.createElement('p');
+            paragraph.className = 'msg-text';
+            paragraph.textContent = part;
+            body.append(paragraph);
+        };
+
+        if (!text.includes(FENCE)) {
+            addText(text);
+            return body;
+        }
+
+        let rest = text;
+
+        while (rest.length) {
+            const open = rest.indexOf(FENCE);
+            if (open === -1) {
+                addText(rest);
+                break;
+            }
+
+            addText(rest.slice(0, open));
+
+            const newline = rest.indexOf('\n', open + FENCE.length);
+            const codeFrom = newline === -1 ? rest.length : newline + 1;
+            const close = rest.indexOf(FENCE, codeFrom);
+            const code = close === -1 ? rest.slice(codeFrom) : rest.slice(codeFrom, close);
+
+            body.append(makeCodeBox(code.replace(/\n+$/, '')));
+            rest = close === -1 ? '' : rest.slice(close + FENCE.length);
+        }
+
+        return body;
+    };
+
     const buildPending = (item) => {
         const row = document.createElement('div');
         row.className = 'msg-row';
@@ -89,9 +162,7 @@
             bubble.append(quote);
         }
 
-        const body = document.createElement('p');
-        body.className = 'msg-text';
-        body.textContent = item.text;
+        const body = buildBody(item.text);
 
         const foot = document.createElement('div');
         foot.className = 'msg-foot';
