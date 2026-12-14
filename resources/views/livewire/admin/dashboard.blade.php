@@ -37,6 +37,24 @@
     </div>
 
     @can('settings.manage')
+        <h2 class="section-title">سرعت بروزرسانی چت</h2>
+        <form class="card purge-card" wire:submit="savePolling">
+            <p class="hint">هر چند ثانیه یک‌بار، هر بخش از چت از سرور خبر تازه می‌گیرد. عدد بزرگ‌تر = بار کمتر روی سرور و تأخیر بیشتر. عدد صفر = خاموش‌کردن بروزرسانی خودکار آن بخش.</p>
+            <div class="purge-grid">
+                @foreach (array_keys(\App\Models\ChatSetting::POLL_COLUMNS) as $scope)
+                    @php($pollLabel = ['private' => 'گفتگوی خصوصی', 'group' => 'گروه‌ها', 'channel' => 'کانال‌ها', 'sidebar' => 'فهرست کنار صفحه'][$scope])
+                    <label class="field" wire:key="poll-{{ $scope }}">
+                        <span>{{ $pollLabel }} (ثانیه)</span>
+                        <input class="input" type="number" min="{{ \App\Models\ChatSetting::POLL_MIN }}" max="{{ \App\Models\ChatSetting::POLL_MAX }}" wire:model="pollSeconds.{{ $scope }}" dir="ltr">
+                        @error('pollSeconds.'.$scope)<small class="error">{{ $message }}</small>@enderror
+                    </label>
+                @endforeach
+            </div>
+            <div class="purge-actions">
+                <button class="btn btn-primary" type="submit">ذخیره</button>
+            </div>
+        </form>
+
         <h2 class="section-title">پاک‌سازی خودکار پیام‌ها</h2>
         <form class="card purge-card" wire:submit="savePurge">
             <div class="setting-row">

@@ -19,7 +19,7 @@ test('authenticated users can open another user chat', function () {
 
     $response = $this->actingAs($currentUser)->get(route('chat.show', $recipient->uuid));
 
-    $response->assertOk()->assertSee($recipient->name)->assertSee('wire:poll.1s.keep-alive', false);
+    $response->assertOk()->assertSee($recipient->name)->assertSee('wire:poll.2s.keep-alive', false);
 });
 
 test('sending a chat message persists it and clears the composer', function () {

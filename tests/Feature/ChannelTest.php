@@ -41,7 +41,7 @@ test('a user can create a channel, write in it and see the message', function ()
 
     Livewire::test(Messages::class, ['channelId' => $channel->id])
         ->assertSee('سلام کانال')
-        ->assertSee('wire:poll.1s', false);
+        ->assertSee('wire:poll.3s', false);
 });
 
 test('a normal user cannot create a channel while the admin has not allowed it', function () {

@@ -28,7 +28,20 @@ class Messages extends Component
     {
         ChatPurge::runIfDue();
 
-        return view('livewire.chat.messages', ['messages' => $this->recentMessages()]);
+        return view('livewire.chat.messages', [
+            'messages' => $this->recentMessages(),
+            'pollSeconds' => $this->pollSeconds(),
+        ]);
+    }
+
+    protected function pollScope(): string
+    {
+        return 'private';
+    }
+
+    protected function pollTargetId(): int
+    {
+        return $this->conversationId;
     }
 
     private function authorizeConversation(): Conversation

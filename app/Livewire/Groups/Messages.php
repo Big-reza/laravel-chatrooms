@@ -28,7 +28,20 @@ class Messages extends Component
     {
         ChatPurge::runIfDue();
 
-        return view('livewire.groups.messages', ['messages' => $this->recentMessages()]);
+        return view('livewire.groups.messages', [
+            'messages' => $this->recentMessages(),
+            'pollSeconds' => $this->pollSeconds(),
+        ]);
+    }
+
+    protected function pollScope(): string
+    {
+        return 'group';
+    }
+
+    protected function pollTargetId(): int
+    {
+        return $this->groupId;
     }
 
     private function authorizeGroup(): Group
