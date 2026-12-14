@@ -50,6 +50,7 @@
                 <span aria-hidden="true">⏳</span>
                 <span>همهٔ پیام‌ها پاک می‌شوند — <b data-purge-left>…</b> مانده است</span>
                 <small>({{ $purge->purge_at->format('Y/m/d H:i') }})</small>
+                <button class="purge-close" type="button" data-purge-close aria-label="بستن شمارنده" title="بستن">×</button>
             </div>
         @endif
         <main class="main">{{ $slot }}</main>
