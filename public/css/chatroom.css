@@ -149,7 +149,7 @@ button:disabled { opacity: .5; cursor: not-allowed; }
 .msg-code code { font: inherit; }
 .msg-code-copy { height: 24px; padding: 0 10px; border: 0; border-radius: 999px; background: color-mix(in srgb, currentColor 14%, transparent); color: inherit; font-size: 11px; font-weight: 700; }
 .msg-code-copy:hover { background: color-mix(in srgb, currentColor 26%, transparent); }
-.composer-tools .icon-btn { width: 44px; height: 44px; }
+.composer-tools .icon-btn { width: var(--field-h); height: var(--field-h); }
 .composer-tools .icon-btn svg { width: 20px; height: 20px; }
 .msg-time { display: block; margin-top: 2px; font-size: 10.5px; opacity: .65; text-align: end; }
 .msg-media { display: block; max-width: 100%; max-height: 320px; margin-bottom: 4px; border-radius: 12px; }
@@ -158,12 +158,12 @@ button:disabled { opacity: .5; cursor: not-allowed; }
 .readonly { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 14px 18px; border-top: 1px solid var(--line); background: var(--warn-soft); color: var(--warn); font-weight: 700; }
 
 /* ---------- Composer & emoji ---------- */
-.composer { position: relative; padding: 10px 14px 14px; border-top: 1px solid var(--line); background: var(--surface); }
+.composer { --field-h: 44px; position: relative; padding: 10px 14px 14px; border-top: 1px solid var(--line); background: var(--surface); }
 .composer-row { display: flex; align-items: flex-end; gap: 8px; }
 .composer-tools { display: flex; gap: 6px; }
-.composer textarea { flex: 1; min-height: 44px; max-height: 140px; padding: 10px 14px; border: 1px solid var(--line); border-radius: 14px; background: var(--surface-2); outline: none; resize: none; field-sizing: content; }
+.composer textarea { flex: 1; min-height: var(--field-h); max-height: 140px; padding: 8px 14px; border: 1px solid var(--line); border-radius: 14px; background: var(--surface-2); outline: none; resize: none; line-height: 1.4; field-sizing: content; }
 .composer textarea:focus { border-color: var(--brand); background: var(--surface); }
-.send-btn { display: grid; place-items: center; width: 44px; height: 44px; flex: 0 0 auto; border: 0; border-radius: 14px; background: var(--brand); color: #fff; }
+.send-btn { display: grid; place-items: center; width: var(--field-h); height: var(--field-h); flex: 0 0 auto; border: 0; border-radius: 14px; background: var(--brand); color: #fff; }
 .send-btn:hover:not(:disabled) { background: var(--brand-dark); }
 .send-btn svg { width: 20px; height: 20px; transform: scaleX(-1); }
 .attach-chip { display: inline-flex; align-items: center; gap: 8px; margin-bottom: 8px; padding: 4px 4px 4px 12px; border-radius: 999px; background: var(--brand-soft); color: var(--brand); font-size: 12.5px; }
