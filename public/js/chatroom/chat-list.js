@@ -31,6 +31,40 @@
         if (button) button.hidden = gapToBottom(el) < JUMP_GAP;
     };
 
+    // ---------- long messages: "show more" ----------
+
+    const MAX_BODY = 340;        // px of a bubble body shown before the button appears
+    const expanded = new Set();   // message ids the reader opened on this page
+
+    const applyMore = (el) => {
+        el.querySelectorAll('.msg[data-msg-id] .msg-body').forEach((body) => {
+            const bubble = body.closest('.msg');
+            const id = bubble?.dataset.msgId ?? '';
+
+            if (expanded.has(id)) {
+                body.classList.remove('is-clipped');
+                bubble?.querySelector('[data-more]')?.remove();
+                return;
+            }
+
+            if (body.dataset.measured === '1') return;
+
+            body.dataset.measured = '1';
+            if (body.scrollHeight <= MAX_BODY + 40) return;
+
+            body.classList.add('is-clipped');
+
+            if (bubble && !bubble.querySelector('[data-more]')) {
+                const button = document.createElement('button');
+                button.type = 'button';
+                button.className = 'msg-more';
+                button.dataset.more = id;
+                button.textContent = 'نمایش بیشتر';
+                bubble.insertBefore(button, bubble.querySelector('.msg-foot'));
+            }
+        });
+    };
+
     // ---------- pending (not yet confirmed) bubbles ----------
 
     // Ids of the viewer's own, confirmed messages currently in the list.
@@ -156,6 +190,7 @@
             syncPending(el, state);
             if (state.pinned) follow(el);
             updateJump(el);
+            applyMore(el);
         });
         state.observer.observe(el, { childList: true, subtree: true, characterData: true, attributes: true, attributeFilter: ['data-latest-message-id'] });
 
@@ -171,6 +206,7 @@
 
         // First paint: start at the newest message, and again once fonts/images settle.
         follow(el);
+        applyMore(el);
         document.fonts?.ready.then(() => { if (state.pinned) follow(el); });
         window.addEventListener('load', () => { if (state.pinned) follow(el); }, { once: true });
     }
@@ -186,7 +222,10 @@
     }).observe(document.documentElement, { childList: true, subtree: true });
 
     document.addEventListener('DOMContentLoaded', () => scan());
-    document.addEventListener('livewire:navigated', () => scan());
+    document.addEventListener('livewire:navigated', () => {
+        expanded.clear(); // message ids are per conversation, so a page swap starts fresh
+        scan();
+    });
     scan();
 
     // ---------- bubble buttons (delegated, so they survive every re-render) ----------
@@ -206,6 +245,27 @@
     };
 
     document.addEventListener('click', (event) => {
+        const more = event.target.closest('[data-more]');
+        if (more) {
+            const scroller = document.querySelector(selector);
+            const before = scroller?.scrollHeight ?? 0;
+
+            expanded.add(more.dataset.more);
+            if (scroller) {
+                applyMore(scroller);
+                // Keep the reader in place: only the opened bubble gets taller.
+                scroller.scrollTop += scroller.scrollHeight - before;
+            }
+            return;
+        }
+
+        const code = event.target.closest('[data-copy-code]');
+        if (code) {
+            const text = code.closest('.msg-code')?.querySelector('pre')?.textContent ?? '';
+            if (text) copyText(text).then(() => window.toast?.('کد کپی شد.'));
+            return;
+        }
+
         const reply = event.target.closest('[data-reply]');
         if (reply) {
             window.dispatchEvent(new CustomEvent('chat-reply', {
@@ -216,7 +276,7 @@
 
         const copy = event.target.closest('[data-copy]');
         if (copy) {
-            const text = copy.closest('.msg')?.querySelector('.msg-text')?.textContent ?? '';
+            const text = copy.closest('.msg')?.querySelector('.msg-body')?.textContent ?? '';
             if (text) copyText(text).then(() => window.toast?.('متن کپی شد.'));
             return;
         }

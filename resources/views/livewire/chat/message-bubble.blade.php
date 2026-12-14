@@ -2,7 +2,7 @@
 @php
     $mime = (string) $message->attachment_mime;
     $label = fn ($m) => filled($m->body)
-        ? \Illuminate\Support\Str::limit(str_replace("\n", ' ', $m->body), 90)
+        ? \Illuminate\Support\Str::limit(\App\Support\ChatMarkup::plain($m->body), 90)
         : (str_starts_with((string) $m->attachment_mime, 'image/') ? '📷 عکس' : (str_starts_with((string) $m->attachment_mime, 'video/') ? '🎬 ویدیو' : '📎 پیوست'));
 @endphp
 <div class="msg {{ $mine ? 'out' : 'in' }}" data-msg-id="{{ $message->id }}">
@@ -30,7 +30,23 @@
             <a class="msg-file" href="{{ route($route, $message) }}">{{ $message->attachment_name }}</a>
         @endif
     @endif
-    @if (filled($message->body))<p class="msg-text">{{ $message->body }}</p>@endif
+    @if (filled($message->body))
+        <div class="msg-body">
+            @foreach (\App\Support\ChatMarkup::parts($message->body) as $part)
+                @if ($part['type'] === 'code')
+                    <div class="msg-code">
+                        <div class="msg-code-head">
+                            <span>کد</span>
+                            <button type="button" class="msg-code-copy" data-copy-code aria-label="کپی کد" title="کپی کد">کپی</button>
+                        </div>
+                        <pre><code>{{ $part['text'] }}</code></pre>
+                    </div>
+                @else
+                    <p class="msg-text">{{ $part['text'] }}</p>
+                @endif
+            @endforeach
+        </div>
+    @endif
 
     <div class="msg-foot">
         <time class="msg-time">{{ $message->created_at->format('H:i') }}</time>

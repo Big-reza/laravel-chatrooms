@@ -11,6 +11,7 @@ use App\Models\Group;
 use App\Models\GroupMessage;
 use App\Models\Message;
 use App\Models\User;
+use App\Support\ChatMarkup;
 use App\Support\ChatPurge;
 use Carbon\CarbonInterface;
 use Illuminate\Support\Facades\DB;
@@ -213,7 +214,7 @@ class Sidebar extends Component
             return '';
         }
 
-        $text = filled($message->body) ? Str::limit(str_replace("\n", ' ', $message->body), 60) : '📎 پیوست';
+        $text = filled($message->body) ? Str::limit(ChatMarkup::plain($message->body), 60) : '📎 پیوست';
 
         return $withSender && $message->sender ? $message->sender->name.': '.$text : $text;
     }

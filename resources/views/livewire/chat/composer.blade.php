@@ -47,6 +47,9 @@
 
     <form class="composer-row" x-on:submit.prevent="ChatRoom.send($refs.box, $wire, reply); reply = null">
         <div class="composer-tools">
+            <button class="icon-btn" type="button" x-on:click="ChatRoom.toggleCode($refs.box)" aria-label="بلوک کد" title="بلوک کد">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="m9 8-4 4 4 4M15 8l4 4-4 4"/></svg>
+            </button>
             <button class="icon-btn" type="button" wire:click="toggleEmojiPicker" aria-expanded="{{ $emojiPickerOpen ? 'true' : 'false' }}" aria-label="ایموجی" title="ایموجی">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M8 14s1.5 2 4 2 4-2 4-2M9 9h.01M15 9h.01"/></svg>
             </button>

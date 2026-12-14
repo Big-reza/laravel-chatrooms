@@ -100,7 +100,7 @@
                     <x-avatar :name="$group->name" :photo="$group->avatarUrl()" :group="true" />
                     <div class="item-body">
                         <div class="item-top"><strong>{{ $group->name }}@if ($this->isUnread('group', (int) $group->id, $group->latestMessage))<span class="dot" aria-label="پیام جدید"></span>@endif</strong><time>{{ $this->stamp($group->latestMessage?->created_at) }}</time></div>
-                        <p>{{ $group->latestMessage ? ($group->latestMessage->sender?->name.': '.(filled($group->latestMessage->body) ? \Illuminate\Support\Str::limit(str_replace("\n", ' ', $group->latestMessage->body), 50) : '📎 پیوست')) : $group->members_count.' عضو' }}</p>
+                        <p>{{ $group->latestMessage ? ($group->latestMessage->sender?->name.': '.(filled($group->latestMessage->body) ? \Illuminate\Support\Str::limit(\App\Support\ChatMarkup::plain($group->latestMessage->body), 50) : '📎 پیوست')) : $group->members_count.' عضو' }}</p>
                     </div>
                 </a>
             @empty
@@ -119,7 +119,7 @@
                     <x-avatar :name="$channel->name" :photo="$channel->avatarUrl()" :group="true" />
                     <div class="item-body">
                         <div class="item-top"><strong>{{ $channel->name }}@if ($channel->is_member && $this->isUnread('channel', (int) $channel->id, $channel->latestMessage))<span class="dot" aria-label="پیام جدید"></span>@endif</strong><time>{{ $this->stamp($channel->latestMessage?->created_at) }}</time></div>
-                        <p>{{ $channel->description ?: ($channel->latestMessage ? ($channel->latestMessage->sender?->name.': '.(filled($channel->latestMessage->body) ? \Illuminate\Support\Str::limit(str_replace("\n", ' ', $channel->latestMessage->body), 50) : '📎 پیوست')) : $channel->members_count.' عضو') }}</p>
+                        <p>{{ $channel->description ?: ($channel->latestMessage ? ($channel->latestMessage->sender?->name.': '.(filled($channel->latestMessage->body) ? \Illuminate\Support\Str::limit(\App\Support\ChatMarkup::plain($channel->latestMessage->body), 50) : '📎 پیوست')) : $channel->members_count.' عضو') }}</p>
                     </div>
                     @if ($channel->is_member)<span class="badge badge-muted">عضو</span>@endif
                 </a>
