@@ -30,6 +30,28 @@
         }, 0);
     };
 
+    // Wrap the selected text (or an empty block) in a code fence, so the bubble shows
+    // it in a monospace box. The textarea itself keeps its normal look.
+    ChatRoom.toggleCode = (box) => {
+        if (!box) return;
+
+        const start = box.selectionStart;
+        const end = box.selectionEnd;
+        const selected = box.value.slice(start, end);
+        const fence = '```';
+
+        box.setRangeText(`${fence}\n${selected}\n${fence}`, start, end, 'preserve');
+
+        if (selected.trim() === '') {
+            const caret = start + fence.length + 1;
+            box.setSelectionRange(caret, caret);
+        }
+
+        box.dispatchEvent(new Event('input', { bubbles: true }));
+        ChatRoom.saveDraft(box);
+        box.focus();
+    };
+
     // Plain text goes out "optimistically": the bubble appears at once and the textarea is free
     // again while the request is still travelling. Files / errors fall back to the normal path.
     ChatRoom.send = (box, wire, reply) => {

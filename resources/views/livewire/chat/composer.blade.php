@@ -1,5 +1,5 @@
 {{-- Shared composer. Needs the ComposesMessages state + $emojiCategories --}}
-<div class="composer" x-data="{ reply: null }" x-init="ChatRoom.initComposer($refs.box)"
+<div class="composer" x-data="{ reply: null, attachOpen: false }" x-init="ChatRoom.initComposer($refs.box)"
     x-on:chat-reply.window="reply = $event.detail; $wire.replyingToId = $event.detail.id; $nextTick(() => $refs.box.focus())"
     x-on:keydown.escape="if (reply) { reply = null; $wire.replyingToId = null }">
     <button type="button" class="jump-latest" data-jump-latest wire:ignore hidden aria-label="رفتن به آخرین پیام" title="رفتن به آخرین پیام">
@@ -47,15 +47,27 @@
 
     <form class="composer-row" x-on:submit.prevent="ChatRoom.send($refs.box, $wire, reply); reply = null">
         <div class="composer-tools">
+            <div class="composer-attach" x-on:click.outside="attachOpen = false">
+                <button class="icon-btn" type="button" x-on:click="attachOpen = ! attachOpen" x-bind:aria-expanded="attachOpen ? 'true' : 'false'" aria-label="افزودن" title="افزودن">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+                </button>
+                <div class="composer-menu" x-show="attachOpen" x-cloak>
+                    @if (auth()->user()->canSendMedia())
+                        <label class="composer-menu-item" for="chat-attachment">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="9" cy="10" r="1.6"/><path d="m4 18 5-5 4 4 3-3 4 4"/></svg>
+                            <span>عکس یا ویدیو</span>
+                        </label>
+                        <input class="visually-hidden" type="file" id="chat-attachment" data-chat-attachment wire:model="attachment" accept="image/*,video/mp4,video/webm,video/quicktime" x-on:change="attachOpen = false">
+                    @endif
+                    <button class="composer-menu-item" type="button" x-on:click="attachOpen = false; ChatRoom.toggleCode($refs.box)">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="m9 8-4 4 4 4M15 8l4 4-4 4"/></svg>
+                        <span>حالت کد</span>
+                    </button>
+                </div>
+            </div>
             <button class="icon-btn" type="button" wire:click="toggleEmojiPicker" aria-expanded="{{ $emojiPickerOpen ? 'true' : 'false' }}" aria-label="ایموجی" title="ایموجی">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M8 14s1.5 2 4 2 4-2 4-2M9 9h.01M15 9h.01"/></svg>
             </button>
-            @if (auth()->user()->canSendMedia())
-                <label class="icon-btn" for="chat-attachment" title="ارسال عکس یا ویدیو" aria-label="مدیا">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m21.4 11.1-8.5 8.5a6 6 0 0 1-8.5-8.5l9.2-9.2a4 4 0 0 1 5.7 5.7L10 16.9a2 2 0 0 1-2.8-2.8l8.5-8.5"/></svg>
-                </label>
-                <input class="visually-hidden" type="file" id="chat-attachment" data-chat-attachment wire:model="attachment" accept="image/*,video/mp4,video/webm,video/quicktime">
-            @endif
         </div>
         <textarea id="text-box" x-ref="box" wire:model="message" dir="rtl" rows="1" maxlength="10000" placeholder="پیام بنویس…" aria-label="متن پیام"
             x-on:keydown.enter="if (! $event.shiftKey && ! $event.isComposing) { $event.preventDefault(); ChatRoom.send($refs.box, $wire, reply); reply = null }"

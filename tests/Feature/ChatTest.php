@@ -43,6 +43,23 @@ test('sending a chat message persists it and clears the composer', function () {
         ->assertSee('سلام دنیا');
 });
 
+test('a fenced code block is shown as a code box, not as raw text', function () {
+    $currentUser = User::factory()->create();
+    $recipient = User::factory()->create();
+    $conversation = Conversation::forUsers((int) $currentUser->id, (int) $recipient->id);
+    $conversation->messages()->create([
+        'sender_id' => $currentUser->id,
+        'body' => "این را ببین:\n```php\necho 1;\n```",
+    ]);
+
+    $this->actingAs($currentUser);
+
+    Livewire::test(Messages::class, ['conversationId' => $conversation->id])
+        ->assertSee('class="msg-code"', false)
+        ->assertSee('echo 1;')
+        ->assertDontSee('```', false);
+});
+
 test('users cannot read a conversation they do not belong to', function () {
     $first = User::factory()->create();
     $second = User::factory()->create();

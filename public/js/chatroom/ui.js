@@ -83,6 +83,13 @@ onReady(() => {
     const banner = document.querySelector('[data-purge-at]');
     if (!banner) return;
 
+    // A user who closed the banner keeps it closed for this deadline and this session.
+    const hiddenKey = `purge-hidden-${banner.dataset.purgeAt}`;
+    if (sessionStorage.getItem(hiddenKey)) {
+        banner.remove();
+        return;
+    }
+
     const faNum = (n) => n.toLocaleString('fa-IR');
     const format = (ms) => {
         let s = Math.max(0, Math.floor(ms / 1000));
@@ -99,6 +106,12 @@ onReady(() => {
 
     const target = new Date(banner.dataset.purgeAt).getTime();
     const label = banner.querySelector('[data-purge-left]');
+
+    banner.querySelector('[data-purge-close]')?.addEventListener('click', () => {
+        sessionStorage.setItem(hiddenKey, '1');
+        clearInterval(purgeTimer);
+        banner.remove();
+    });
 
     const tick = () => {
         const left = target - Date.now();
@@ -120,4 +133,30 @@ onReady(() => {
     purgeTimer = setInterval(tick, 1000);
     tick();
 });
+})();
+
+// Mobile: keep the app exactly as tall as the visible area. The keyboard and the browser
+// toolbars change that height; without this the composer slides under the keyboard and the
+// page jumps when a toolbar hides while a message arrives.
+(() => {
+    const viewport = window.visualViewport;
+    if (!viewport) return;
+
+    const sync = () => {
+        const root = document.documentElement;
+        const chatPage = document.querySelector('.shell') && window.matchMedia('(max-width: 860px)').matches;
+
+        if (!chatPage) {
+            root.style.removeProperty('--app-height');
+            return;
+        }
+
+        root.style.setProperty('--app-height', `${Math.round(viewport.height)}px`);
+    };
+
+    viewport.addEventListener('resize', sync);
+    window.addEventListener('resize', sync);
+    window.addEventListener('orientationchange', sync);
+    document.addEventListener('livewire:navigated', sync);
+    sync();
 })();
