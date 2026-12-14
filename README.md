@@ -221,3 +221,37 @@ bootstrap/cache
 
 - Profile and group pictures are served by the app, so `storage:link` is not needed.
 - Chat attachments are stored privately and served only to authorized users.
+
+## Concurrent Users
+
+The chat updates by polling. The admin panel has a section to change the polling values.
+
+The cache setting changes the load a lot. The chat keeps a one-second cache of the "did anything change" check. With the database store that cache costs a query, so the app skips it.
+
+### With the file cache (recommended)
+
+```env
+CACHE_STORE=file
+```
+
+- Private chat: polling every 2 seconds, about **50 users** at the same time
+- Group: polling every 3 seconds, about **70 users** at the same time
+- Channel: polling every 3 seconds, about **70 users** at the same time
+
+Total: about **50 to 60 users** at the same time.
+
+### With the database cache
+
+```env
+CACHE_STORE=database
+```
+
+- Private chat: polling every 2 seconds, about **40 users** at the same time
+- Group: polling every 3 seconds, about **55 users** at the same time
+- Channel: polling every 3 seconds, about **55 users** at the same time
+
+Total: about **40 to 45 users** at the same time.
+
+The side menu polls every 60 seconds. These numbers include it.
+
+These numbers are estimates for a shared host with 2 CPU cores and 2 GB of RAM. They are not load-tested. MySQL and the process limit of the host can lower them.

@@ -26,9 +26,15 @@ class Dashboard extends Component
 
     public bool $purgeShow = true;
 
+    /** scope => seconds between two polls, as the admin set it */
+    public array $pollSeconds = [];
+
     public function mount(): void
     {
         $settings = ChatSetting::current();
+        foreach (array_keys(ChatSetting::POLL_COLUMNS) as $scope) {
+            $this->pollSeconds[$scope] = ChatSetting::pollSeconds($scope);
+        }
         $this->purgeEnabled = (bool) $settings->purge_enabled;
         $this->purgeAt = $settings->purge_at?->format('Y-m-d\TH:i') ?? '';
         $this->purgeEvery = (string) (int) $settings->purge_every_hours;
@@ -59,6 +65,30 @@ class Dashboard extends Component
         ]);
 
         $this->dispatch('toast', message: 'تنظیمات پاک‌سازی ذخیره شد.');
+    }
+
+    /** How often each part of the chat asks the server for new messages. */
+    public function savePolling(): void
+    {
+        abort_unless(auth()->user()->can('settings.manage'), 403);
+
+        $this->validate([
+            'pollSeconds.*' => ['required', 'integer', 'min:'.ChatSetting::POLL_MIN, 'max:'.ChatSetting::POLL_MAX],
+        ], [], [
+            'pollSeconds.private' => 'فاصلهٔ گفتگوی خصوصی',
+            'pollSeconds.group' => 'فاصلهٔ گروه‌ها',
+            'pollSeconds.channel' => 'فاصلهٔ کانال‌ها',
+            'pollSeconds.sidebar' => 'فاصلهٔ فهرست کنار صفحه',
+        ]);
+
+        $columns = [];
+        foreach (ChatSetting::POLL_COLUMNS as $scope => $column) {
+            $columns[$column] = (int) $this->pollSeconds[$scope];
+        }
+
+        ChatSetting::current()->update($columns);
+
+        $this->dispatch('toast', message: 'سرعت بروزرسانی چت ذخیره شد.');
     }
 
     public function purgeNow(): void

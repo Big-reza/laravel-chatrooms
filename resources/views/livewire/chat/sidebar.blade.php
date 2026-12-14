@@ -1,4 +1,4 @@
-<aside class="side" @unless ($creating || $creatingChannel) wire:poll.1s="poll" @endunless>
+<aside class="side" @if (! $creating && ! $creatingChannel && $pollSeconds > 0) wire:poll.{{ $pollSeconds }}s="poll" @endif>
     <header class="side-head">
         <div class="tabs" role="tablist">
             <button type="button" role="tab" aria-selected="{{ $tab === 'chats' ? 'true' : 'false' }}" class="tab {{ $tab === 'chats' ? 'is-active' : '' }}" wire:click="$set('tab', 'chats')">گفتگوها</button>
@@ -68,7 +68,7 @@
                 <a wire:key="chat-{{ $u->id }}" wire:navigate class="item {{ $activeType === 'user' && $activeId === (int) $u->id ? 'is-active' : '' }}" href="{{ route('chat.show', $u->uuid) }}">
                     <x-avatar :user="$u" />
                     <div class="item-body">
-                        <div class="item-top"><strong>{{ $u->name }}</strong><time>{{ $this->stamp($row['at']) }}</time></div>
+                        <div class="item-top"><strong>{{ $u->name }}@if ($row['unread'])<span class="dot" aria-label="پیام جدید"></span>@endif</strong><time>{{ $this->stamp($row['at']) }}</time></div>
                         <p>{{ $row['preview'] }}</p>
                     </div>
                 </a>
@@ -99,7 +99,7 @@
                 <a wire:key="group-{{ $group->id }}" wire:navigate class="item {{ $activeType === 'group' && $activeId === (int) $group->id ? 'is-active' : '' }}" href="{{ route('groups.show', $group) }}">
                     <x-avatar :name="$group->name" :photo="$group->avatarUrl()" :group="true" />
                     <div class="item-body">
-                        <div class="item-top"><strong>{{ $group->name }}</strong><time>{{ $this->stamp($group->latestMessage?->created_at) }}</time></div>
+                        <div class="item-top"><strong>{{ $group->name }}@if ($this->isUnread('group', (int) $group->id, $group->latestMessage))<span class="dot" aria-label="پیام جدید"></span>@endif</strong><time>{{ $this->stamp($group->latestMessage?->created_at) }}</time></div>
                         <p>{{ $group->latestMessage ? ($group->latestMessage->sender?->name.': '.(filled($group->latestMessage->body) ? \Illuminate\Support\Str::limit(str_replace("\n", ' ', $group->latestMessage->body), 50) : '📎 پیوست')) : $group->members_count.' عضو' }}</p>
                     </div>
                 </a>
@@ -118,7 +118,7 @@
                 <a wire:key="channel-{{ $channel->id }}" wire:navigate class="item {{ $activeType === 'channel' && $activeId === (int) $channel->id ? 'is-active' : '' }}" href="{{ route('channels.show', $channel) }}">
                     <x-avatar :name="$channel->name" :photo="$channel->avatarUrl()" :group="true" />
                     <div class="item-body">
-                        <div class="item-top"><strong>{{ $channel->name }}</strong><time>{{ $this->stamp($channel->latestMessage?->created_at) }}</time></div>
+                        <div class="item-top"><strong>{{ $channel->name }}@if ($channel->is_member && $this->isUnread('channel', (int) $channel->id, $channel->latestMessage))<span class="dot" aria-label="پیام جدید"></span>@endif</strong><time>{{ $this->stamp($channel->latestMessage?->created_at) }}</time></div>
                         <p>{{ $channel->description ?: ($channel->latestMessage ? ($channel->latestMessage->sender?->name.': '.(filled($channel->latestMessage->body) ? \Illuminate\Support\Str::limit(str_replace("\n", ' ', $channel->latestMessage->body), 50) : '📎 پیوست')) : $channel->members_count.' عضو') }}</p>
                     </div>
                     @if ($channel->is_member)<span class="badge badge-muted">عضو</span>@endif

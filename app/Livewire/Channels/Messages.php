@@ -10,7 +10,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 use Livewire\Attributes\Locked;
 use Livewire\Component;
 
-/** Polled message list of a channel (1 second, signature-checked). */
+/** Polled message list of a channel (signature-checked). */
 class Messages extends Component
 {
     use DeletesMessages, PollsMessages;
@@ -28,7 +28,20 @@ class Messages extends Component
     {
         ChatPurge::runIfDue();
 
-        return view('livewire.channels.messages', ['messages' => $this->recentMessages()]);
+        return view('livewire.channels.messages', [
+            'messages' => $this->recentMessages(),
+            'pollSeconds' => $this->pollSeconds(),
+        ]);
+    }
+
+    protected function pollScope(): string
+    {
+        return 'channel';
+    }
+
+    protected function pollTargetId(): int
+    {
+        return $this->channelId;
     }
 
     private function authorizeChannel(): Channel

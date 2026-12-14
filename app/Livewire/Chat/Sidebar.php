@@ -4,6 +4,8 @@ namespace App\Livewire\Chat;
 
 use App\Models\Channel;
 use App\Models\ChannelMessage;
+use App\Models\ChatRead;
+use App\Models\ChatSetting;
 use App\Models\Conversation;
 use App\Models\Group;
 use App\Models\GroupMessage;
@@ -47,6 +49,9 @@ class Sidebar extends Component
     public array $groupMembers = [];
 
     public string $memberSearch = '';
+
+    /** "scope-targetId" => last message id the user has read; filled on every render. */
+    private array $readMarks = [];
 
     public function mount(string $activeType = '', int $activeId = 0): void
     {
@@ -182,6 +187,16 @@ class Sidebar extends Component
         return md5(json_encode([$conversations, $messages, $groups, $groupMessages, $members, $channels, $channelMessages, $users]));
     }
 
+    /** True when the newest message of this chat, group or channel is new for the user. */
+    public function isUnread(string $scope, int $targetId, ?object $latest): bool
+    {
+        if (! $latest || (int) $latest->sender_id === (int) auth()->id()) {
+            return false;
+        }
+
+        return (int) $latest->id > (int) ($this->readMarks[$scope.'-'.$targetId] ?? 0);
+    }
+
     /** Short timestamp: time for today, date otherwise. */
     public function stamp(?CarbonInterface $at): string
     {
@@ -211,6 +226,10 @@ class Sidebar extends Component
         $me = auth()->user();
         $myId = (int) $me->id;
         $term = trim($this->search);
+
+        $this->readMarks = ChatRead::query()->where('user_id', $myId)->get()
+            ->mapWithKeys(fn (ChatRead $read): array => [$read->scope.'-'.$read->target_id => (int) $read->last_read_id])
+            ->all();
         $matches = fn (string $name): bool => $term === '' || mb_stripos($name, $term) !== false;
 
         $recent = collect();
@@ -230,6 +249,7 @@ class Sidebar extends Component
                     'user' => $c->otherUser($myId),
                     'preview' => $this->preview($c->latestMessage),
                     'at' => $c->last_message_at ?? $c->latestMessage?->created_at,
+                    'unread' => $this->isUnread('private', (int) $c->id, $c->latestMessage),
                 ])
                 ->filter(fn ($row) => $matches($row['user']->name))
                 ->values();
@@ -276,6 +296,7 @@ class Sidebar extends Component
         }
 
         return view('livewire.chat.sidebar', [
+            'pollSeconds' => ChatSetting::pollSeconds('sidebar'),
             'recent' => $recent,
             'others' => $others,
             'groups' => $groups,

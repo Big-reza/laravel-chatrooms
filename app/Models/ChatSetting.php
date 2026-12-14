@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Support\ChatCache;
 use Illuminate\Database\Eloquent\Model;
 
 class ChatSetting extends Model
@@ -14,21 +15,85 @@ class ChatSetting extends Model
         'channel' => 'channel_open',
     ];
 
-    protected $fillable = ['login_enabled', 'registration_enabled', 'group_creation_enabled', 'channel_creation_enabled', 'chat_open', 'private_open', 'group_open', 'channel_open', 'media_enabled', 'purge_enabled', 'purge_at', 'purge_every_hours', 'purge_show_countdown'];
+    /** scope => the column that holds its polling interval, in seconds (0 = off) */
+    public const POLL_COLUMNS = [
+        'private' => 'poll_private',
+        'group' => 'poll_group',
+        'channel' => 'poll_channel',
+        'sidebar' => 'poll_sidebar',
+    ];
+
+    /** Used when the settings row or a column is missing. */
+    public const POLL_DEFAULTS = ['private' => 2, 'group' => 3, 'channel' => 3, 'sidebar' => 60];
+
+    /** Lowest and highest interval the admin may set, in seconds. */
+    public const POLL_MIN = 0;
+
+    public const POLL_MAX = 300;
+
+    private const POLL_CACHE_KEY = 'chat-poll-intervals-v1';
+
+    protected $fillable = ['login_enabled', 'registration_enabled', 'group_creation_enabled', 'channel_creation_enabled', 'chat_open', 'private_open', 'group_open', 'channel_open', 'media_enabled', 'purge_enabled', 'purge_at', 'purge_every_hours', 'purge_show_countdown', 'poll_private', 'poll_group', 'poll_channel', 'poll_sidebar'];
 
     protected function casts(): array
     {
         return ['login_enabled' => 'boolean', 'registration_enabled' => 'boolean', 'group_creation_enabled' => 'boolean', 'channel_creation_enabled' => 'boolean',
             'chat_open' => 'boolean', 'private_open' => 'boolean', 'group_open' => 'boolean', 'channel_open' => 'boolean', 'media_enabled' => 'boolean',
-            'purge_enabled' => 'boolean', 'purge_at' => 'datetime', 'purge_every_hours' => 'integer', 'purge_show_countdown' => 'boolean'];
+            'purge_enabled' => 'boolean', 'purge_at' => 'datetime', 'purge_every_hours' => 'integer', 'purge_show_countdown' => 'boolean',
+            'poll_private' => 'integer', 'poll_group' => 'integer', 'poll_channel' => 'integer', 'poll_sidebar' => 'integer'];
+    }
+
+    protected static function booted(): void
+    {
+        static::saved(function (): void {
+            self::forget();
+        });
+
+        static::deleted(function (): void {
+            self::forget();
+        });
     }
 
     /** Drop the memoized row (tests, workers and after external changes). */
     public static function forget(): void
     {
+        ChatCache::forget(self::POLL_CACHE_KEY);
+
         if (app()->resolved(self::class)) {
             app()->forgetInstance(self::class);
         }
+    }
+
+    /**
+     * Seconds between two polls, per part of the chat. Cached for ten minutes and
+     * cleared by forget() on every save, so the poll path never reads the settings row.
+     *
+     * @return array{private: int, group: int, channel: int, sidebar: int}
+     */
+    public static function pollIntervals(): array
+    {
+        $intervals = ChatCache::remember(self::POLL_CACHE_KEY, 600, fn (): array => self::intervalValues());
+
+        return is_array($intervals) ? $intervals : self::intervalValues();
+    }
+
+    /** Interval of one part; an unknown scope falls back to the default. */
+    public static function pollSeconds(string $scope): int
+    {
+        return self::pollIntervals()[$scope] ?? self::POLL_DEFAULTS['group'];
+    }
+
+    /** @return array{private: int, group: int, channel: int, sidebar: int} */
+    private static function intervalValues(): array
+    {
+        $settings = self::current();
+        $values = [];
+
+        foreach (self::POLL_COLUMNS as $scope => $column) {
+            $values[$scope] = max(self::POLL_MIN, min(self::POLL_MAX, (int) ($settings->{$column} ?? self::POLL_DEFAULTS[$scope])));
+        }
+
+        return $values;
     }
 
     /**
