@@ -37,6 +37,11 @@ trait PollsMessages
     /** Called by wire:poll. */
     public function poll(): void
     {
+        // The admin turned polling off while this page was open: render once so wire:poll drops out.
+        if ($this->pollSeconds() === 0) {
+            return;
+        }
+
         $signature = $this->signature();
 
         if ($signature === $this->lastSignature) {

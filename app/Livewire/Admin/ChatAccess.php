@@ -19,6 +19,9 @@ class ChatAccess extends Component
     /** scope => is sending open for everybody in that part? */
     public array $open = [];
 
+    /** Is the block feature available to everybody? */
+    public bool $blockEnabled = true;
+
     public function mount(): void
     {
         $settings = ChatSetting::current();
@@ -26,6 +29,8 @@ class ChatAccess extends Component
         foreach (ChatSetting::OPEN_COLUMNS as $scope => $column) {
             $this->open[$scope] = $settings->openFor($scope);
         }
+
+        $this->blockEnabled = (bool) $settings->block_enabled;
     }
 
     public function paginationView(): string
@@ -58,6 +63,20 @@ class ChatAccess extends Component
         $this->dispatch('toast', message: $value
             ? "ارسال پیام در «{$label}» برای همه باز شد."
             : "ارسال پیام در «{$label}» برای همه بسته شد.");
+    }
+
+    /** Turn the block feature on or off for everybody. */
+    public function toggleBlocking(): void
+    {
+        $this->authorizeManage();
+
+        $settings = ChatSetting::current();
+        $settings->update(['block_enabled' => ! $settings->block_enabled]);
+        $this->blockEnabled = (bool) $settings->block_enabled;
+
+        $this->dispatch('toast', message: $this->blockEnabled
+            ? 'امکان بلاک کردن کاربران فعال شد.'
+            : 'امکان بلاک کردن کاربران غیرفعال شد.');
     }
 
     public function toggleRestriction(int $userId, string $scope): void

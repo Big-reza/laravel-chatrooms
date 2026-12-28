@@ -9,7 +9,7 @@ use App\Models\GroupMessage;
 use App\Models\Message;
 use App\Models\User;
 use App\Support\ChatPurge;
-use Illuminate\Support\Facades\Date;
+use App\Support\ChatTime;
 use Illuminate\Validation\Rule;
 use Livewire\Component;
 
@@ -36,7 +36,7 @@ class Dashboard extends Component
             $this->pollSeconds[$scope] = ChatSetting::pollSeconds($scope);
         }
         $this->purgeEnabled = (bool) $settings->purge_enabled;
-        $this->purgeAt = $settings->purge_at?->format('Y-m-d\TH:i') ?? '';
+        $this->purgeAt = ChatTime::inputValue($settings->purge_at);
         $this->purgeEvery = (string) (int) $settings->purge_every_hours;
         $this->purgeShow = (bool) $settings->purge_show_countdown;
     }
@@ -50,7 +50,8 @@ class Dashboard extends Component
             'purgeEvery' => ['required', 'integer', 'min:0', 'max:8760'],
         ], [], ['purgeAt' => 'زمان پاک‌سازی', 'purgeEvery' => 'تکرار']);
 
-        $at = filled($this->purgeAt) ? Date::parse($this->purgeAt, config('app.timezone')) : null;
+        // The admin types the deadline as Iran time; it is stored in UTC like every other timestamp.
+        $at = ChatTime::parseInput($this->purgeAt);
         if ($this->purgeEnabled && $at->isPast()) {
             $this->addError('purgeAt', 'زمان پاک‌سازی باید در آینده باشد.');
 
@@ -78,7 +79,7 @@ class Dashboard extends Component
             'pollSeconds.private' => 'فاصلهٔ گفتگوی خصوصی',
             'pollSeconds.group' => 'فاصلهٔ گروه‌ها',
             'pollSeconds.channel' => 'فاصلهٔ کانال‌ها',
-            'pollSeconds.sidebar' => 'فاصلهٔ فهرست کنار صفحه',
+            'pollSeconds.sidebar' => 'فاصلهٔ منوها (فهرست کنار صفحه)',
         ]);
 
         $columns = [];

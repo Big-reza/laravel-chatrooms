@@ -4,6 +4,7 @@ use App\Livewire\Chat\Messages;
 use App\Livewire\Chat\Show;
 use App\Models\Conversation;
 use App\Models\User;
+use App\Support\ChatEmojiCatalog;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Livewire\Livewire;
 
@@ -41,6 +42,28 @@ test('sending a chat message persists it and clears the composer', function () {
 
     Livewire::test(Messages::class, ['conversationId' => $conversation->id])
         ->assertSee('سلام دنیا');
+});
+
+test('the emoji picker uses local files and not a CDN', function () {
+    $currentUser = User::factory()->create();
+    $recipient = User::factory()->create();
+
+    $this->actingAs($currentUser)->get(route('chat.show', $recipient->uuid))
+        ->assertOk()
+        ->assertSee('data-emoji-base', false)
+        ->assertDontSee('cdnjs', false);
+
+    $missing = [];
+
+    foreach (ChatEmojiCatalog::categories() as $category) {
+        foreach (array_merge($category['items'], [$category['icon']]) as $emoji) {
+            if (ChatEmojiCatalog::image($emoji) === null) {
+                $missing[] = $emoji;
+            }
+        }
+    }
+
+    expect($missing)->toBe([]);
 });
 
 test('a fenced code block is shown as a code box, not as raw text', function () {

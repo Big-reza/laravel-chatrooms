@@ -207,7 +207,7 @@ class Show extends Component
             'isMember' => $isMember,
             'canManage' => $canManage,
             'canSend' => $isMember && $this->canSendNow(),
-            'emojiCategories' => $this->emojiPickerOpen ? $this->emojiCategories() : [],
+            'emojiCategories' => $this->emojiCategories(),
         ])->layout('layouts.chat', ['title' => $channel->name, 'back' => route('home', ['tab' => 'channels'])]);
     }
 }

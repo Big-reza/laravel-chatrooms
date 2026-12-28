@@ -13,6 +13,7 @@ use App\Models\Message;
 use App\Models\User;
 use App\Support\ChatMarkup;
 use App\Support\ChatPurge;
+use App\Support\ChatTime;
 use Carbon\CarbonInterface;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
@@ -148,6 +149,11 @@ class Sidebar extends Component
     {
         ChatPurge::runIfDue(); // the timed purge must still fire for people sitting on the menu
 
+        // The admin turned the menu polling off while this page was open: render once so wire:poll drops out.
+        if (ChatSetting::pollSeconds('sidebar') === 0) {
+            return;
+        }
+
         $signature = $this->signature();
 
         if ($signature === $this->lastSignature) {
@@ -198,14 +204,10 @@ class Sidebar extends Component
         return (int) $latest->id > (int) ($this->readMarks[$scope.'-'.$targetId] ?? 0);
     }
 
-    /** Short timestamp: time for today, date otherwise. */
+    /** Short timestamp in Iran time: time for today, Jalali date otherwise. */
     public function stamp(?CarbonInterface $at): string
     {
-        if (! $at) {
-            return '';
-        }
-
-        return $at->isToday() ? $at->format('H:i') : $at->format('Y/m/d');
+        return ChatTime::stamp($at);
     }
 
     private function preview(?object $message, bool $withSender = false): string

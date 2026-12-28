@@ -176,6 +176,7 @@ button:disabled { opacity: .5; cursor: not-allowed; }
 .emoji-tabs { display: flex; gap: 2px; padding: 6px; overflow-x: auto; border-bottom: 1px solid var(--line); }
 .emoji-tab { min-width: 36px; height: 34px; border: 0; border-radius: 9px; background: transparent; font-size: 18px; }
 .emoji-tab.is-active, .emoji-tab:hover { background: var(--brand-soft); }
+.emoji-tab img { width: 20px; height: 20px; vertical-align: middle; }
 .emoji-close { margin-inline-start: auto; color: var(--muted); }
 .emoji-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(38px, 1fr)); gap: 2px; max-height: 190px; overflow: auto; padding: 8px; }
 .emoji-option { display: grid; place-items: center; height: 38px; border: 0; border-radius: 9px; background: transparent; font-size: 22px; }

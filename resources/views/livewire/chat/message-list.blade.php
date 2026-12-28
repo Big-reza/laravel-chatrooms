@@ -4,9 +4,9 @@
 @php($canDeleteOwn = $viewer->canDeleteMessage((int) $viewer->id))
 @php($canDeleteOthers = $viewer->canDeleteMessage(0))
 @forelse ($messages as $message)
-    @php($day = $message->created_at->format('Y/m/d'))
+    @php($day = \App\Support\ChatTime::dayKey($message->created_at))
     @if ($day !== $previousDay)
-        <div class="day"><span>{{ $message->created_at->isToday() ? 'امروز' : $day }}</span></div>
+        <div class="day"><span>{{ \App\Support\ChatTime::dayLabel($message->created_at) }}</span></div>
         @php($previousDay = $day)
     @endif
     <div wire:key="message-{{ $message->id }}" id="msg-{{ $message->id }}" class="msg-row">

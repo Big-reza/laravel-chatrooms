@@ -199,7 +199,7 @@ class Show extends Component
             'canDelete' => $group->canDelete($user),
             'canLeave' => $isMember && ! $group->isOwner($user),
             'canSend' => $this->canSendNow(),
-            'emojiCategories' => $this->emojiPickerOpen ? $this->emojiCategories() : [],
+            'emojiCategories' => $this->emojiCategories(),
         ])->layout('layouts.chat', ['title' => $group->name, 'back' => route('home', ['tab' => 'groups'])]);
     }
 }

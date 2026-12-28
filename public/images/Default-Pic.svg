@@ -1,9 +1,24 @@
-<?xml version="1.0" encoding="iso-8859-1"?>
-<!-- Uploaded to: SVG Repo, www.svgrepo.com, Generator: SVG Repo Mixer Tools -->
-<svg height="800px" width="800px" version="1.1" id="Layer_1" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" 
-	 viewBox="0 0 512 512" xml:space="preserve">
-<g>
-	<circle style="fill:#32BEA6;" cx="256" cy="129.92" r="129.92"/>
-	<path style="fill:#32BEA6;" d="M461.696,512C459.456,387.904,368.32,288.016,256,288.016S52.544,387.904,50.304,512H461.696z"/>
-</g>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" role="img" aria-label="تصویر پیش‌فرض">
+  <defs>
+    <linearGradient id="avatar-bg" x1="10" y1="6" x2="118" y2="122" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#8f82ff"/>
+      <stop offset=".55" stop-color="#5b4fe0"/>
+      <stop offset="1" stop-color="#3b30b0"/>
+    </linearGradient>
+    <radialGradient id="avatar-light" cx="0" cy="0" r="1" gradientUnits="userSpaceOnUse" gradientTransform="translate(34 26) rotate(48) scale(78)">
+      <stop offset="0" stop-color="#ffffff" stop-opacity=".34"/>
+      <stop offset="1" stop-color="#ffffff" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="avatar-person" x1="64" y1="30" x2="64" y2="120" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#ffffff"/>
+      <stop offset="1" stop-color="#ddd6ff"/>
+    </linearGradient>
+  </defs>
+
+  <rect width="128" height="128" fill="url(#avatar-bg)"/>
+  <circle cx="64" cy="64" r="64" fill="url(#avatar-light)"/>
+  <circle cx="104" cy="106" r="36" fill="#ffffff" opacity=".06"/>
+
+  <circle cx="64" cy="50" r="21" fill="url(#avatar-person)"/>
+  <path d="M64 77c-22 0-38 13-40 32a2 2 0 0 0 2 2h76a2 2 0 0 0 2-2c-2-19-18-32-40-32z" fill="url(#avatar-person)"/>
 </svg>
