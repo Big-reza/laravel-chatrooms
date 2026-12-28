@@ -1,0 +1,41 @@
+name: Deploy Chatrooms to Host
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Upload project files (except public)
+        uses: SamKirkland/FTP-Deploy-Action@v4.3.5
+        with:
+          server: ${{ secrets.FTP_SERVER }}
+          username: ${{ secrets.FTP_USERNAME }}
+          password: ${{ secrets.FTP_PASSWORD }}
+          server-dir: /chat-app/
+          concurrency: 1
+          exclude: |
+            **/.git*
+            **/.git/**
+            **/node_modules/**
+            **/vendor/**
+            **/storage/**
+            **/.env
+            **/public/**
+
+      - name: Upload public folder to /chat/
+        uses: SamKirkland/FTP-Deploy-Action@v4.3.5
+        with:
+          server: ${{ secrets.FTP_SERVER }}
+          username: ${{ secrets.FTP_USERNAME }}
+          password: ${{ secrets.FTP_PASSWORD }}
+          local-dir: ./public/
+          server-dir: /chat/
+          concurrency: 1
+          exclude: |
+            index.php
