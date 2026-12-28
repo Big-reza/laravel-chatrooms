@@ -49,7 +49,7 @@
     @endif
 
     <div class="msg-foot">
-        <time class="msg-time">{{ $message->created_at->format('H:i') }}</time>
+        <time class="msg-time">{{ \App\Support\ChatTime::clock($message->created_at) }}</time>
         @if ($canReply ?? false)
             <button type="button" class="msg-act" data-reply="{{ $message->id }}" data-reply-name="{{ $mine ? 'خودت' : $message->sender->name }}" data-reply-text="{{ $label($message) }}" aria-label="پاسخ" title="پاسخ">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14 4 9l5-5"/><path d="M20 20v-7a4 4 0 0 0-4-4H4"/></svg>

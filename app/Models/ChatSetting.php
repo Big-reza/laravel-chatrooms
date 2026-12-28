@@ -4,7 +4,28 @@ namespace App\Models;
 
 use App\Support\ChatCache;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Carbon;
 
+/**
+ * @property bool $login_enabled
+ * @property bool $registration_enabled
+ * @property bool $group_creation_enabled
+ * @property bool $channel_creation_enabled
+ * @property bool $chat_open
+ * @property bool $private_open
+ * @property bool $group_open
+ * @property bool $channel_open
+ * @property bool $block_enabled
+ * @property bool $media_enabled
+ * @property bool $purge_enabled
+ * @property Carbon|null $purge_at
+ * @property int $purge_every_hours
+ * @property bool $purge_show_countdown
+ * @property int $poll_private
+ * @property int $poll_group
+ * @property int $poll_channel
+ * @property int $poll_sidebar
+ */
 class ChatSetting extends Model
 {
     /** scope => the column that closes that part of the chat for everybody */
@@ -33,12 +54,12 @@ class ChatSetting extends Model
 
     private const POLL_CACHE_KEY = 'chat-poll-intervals-v1';
 
-    protected $fillable = ['login_enabled', 'registration_enabled', 'group_creation_enabled', 'channel_creation_enabled', 'chat_open', 'private_open', 'group_open', 'channel_open', 'media_enabled', 'purge_enabled', 'purge_at', 'purge_every_hours', 'purge_show_countdown', 'poll_private', 'poll_group', 'poll_channel', 'poll_sidebar'];
+    protected $fillable = ['login_enabled', 'registration_enabled', 'group_creation_enabled', 'channel_creation_enabled', 'chat_open', 'private_open', 'group_open', 'channel_open', 'block_enabled', 'media_enabled', 'purge_enabled', 'purge_at', 'purge_every_hours', 'purge_show_countdown', 'poll_private', 'poll_group', 'poll_channel', 'poll_sidebar'];
 
     protected function casts(): array
     {
         return ['login_enabled' => 'boolean', 'registration_enabled' => 'boolean', 'group_creation_enabled' => 'boolean', 'channel_creation_enabled' => 'boolean',
-            'chat_open' => 'boolean', 'private_open' => 'boolean', 'group_open' => 'boolean', 'channel_open' => 'boolean', 'media_enabled' => 'boolean',
+            'chat_open' => 'boolean', 'private_open' => 'boolean', 'group_open' => 'boolean', 'channel_open' => 'boolean', 'block_enabled' => 'boolean', 'media_enabled' => 'boolean',
             'purge_enabled' => 'boolean', 'purge_at' => 'datetime', 'purge_every_hours' => 'integer', 'purge_show_countdown' => 'boolean',
             'poll_private' => 'integer', 'poll_group' => 'integer', 'poll_channel' => 'integer', 'poll_sidebar' => 'integer'];
     }
@@ -112,6 +133,7 @@ class ChatSetting extends Model
                 'private_open' => true,
                 'group_open' => true,
                 'channel_open' => true,
+                'block_enabled' => true,
                 'media_enabled' => true,
             ]));
         }

@@ -162,6 +162,31 @@
             bubble.append(quote);
         }
 
+        if (item.file) {
+            const mime = item.file.type || '';
+
+            if (mime.startsWith('image/')) {
+                const image = document.createElement('img');
+                image.className = 'msg-media';
+                image.src = item.file.url;
+                image.alt = item.file.name || '';
+                bubble.append(image);
+            } else if (mime.startsWith('video/')) {
+                const video = document.createElement('video');
+                video.className = 'msg-media';
+                video.src = item.file.url;
+                video.muted = true;
+                video.playsInline = true;
+                video.preload = 'metadata';
+                bubble.append(video);
+            } else {
+                const file = document.createElement('span');
+                file.className = 'msg-file';
+                file.textContent = '📎 ' + (item.file.name || 'پیوست');
+                bubble.append(file);
+            }
+        }
+
         const body = buildBody(item.text);
 
         const foot = document.createElement('div');

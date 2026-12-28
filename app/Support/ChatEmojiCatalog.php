@@ -2,11 +2,36 @@
 
 namespace App\Support;
 
+/** Emoji list for the composer picker. Every emoji is drawn from a local SVG in /public/emojis/twemoji. */
 class ChatEmojiCatalog
 {
-    public static function flagImage(string $emoji): ?string
+    /** @var array<int, array{name: string, icon: string, items: array<int, string>}>|null */
+    private static ?array $categories = null;
+
+    /** @return array<int, array{name: string, icon: string, items: array<int, string>}> */
+    public static function categories(): array
     {
-        if (! preg_match('/^[\x{1F1E6}-\x{1F1FF}]{2}$/u', $emoji)) {
+        return self::$categories ??= require resource_path('data/chat-emojis.php');
+    }
+
+    /** Local SVG URL of one emoji, or null when that emoji has no local file. */
+    public static function image(string $emoji): ?string
+    {
+        $name = self::filename($emoji);
+
+        if ($name === null) {
+            return null;
+        }
+
+        $path = 'emojis/twemoji/'.$name.'.svg';
+
+        return is_file(public_path($path)) ? asset($path) : null;
+    }
+
+    /** Twemoji file name: lowercase hex code points, joined by "-", variation selectors dropped. */
+    public static function filename(string $emoji): ?string
+    {
+        if ($emoji === '') {
             return null;
         }
 
@@ -22,11 +47,16 @@ class ChatEmojiCatalog
             return null;
         }
 
-        $filename = implode('-', array_map(
-            static fn (int $codepoint): string => dechex($codepoint),
-            $codepoints,
-        ));
+        $parts = [];
 
-        return "https://cdnjs.cloudflare.com/ajax/libs/twemoji/14.0.2/svg/{$filename}.svg";
+        foreach ($codepoints as $codepoint) {
+            if ($codepoint === 0xFE0F) {
+                continue;
+            }
+
+            $parts[] = dechex($codepoint);
+        }
+
+        return $parts === [] ? null : implode('-', $parts);
     }
 }

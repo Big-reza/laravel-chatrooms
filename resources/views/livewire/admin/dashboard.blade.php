@@ -42,7 +42,7 @@
             <p class="hint">هر چند ثانیه یک‌بار، هر بخش از چت از سرور خبر تازه می‌گیرد. عدد بزرگ‌تر = بار کمتر روی سرور و تأخیر بیشتر. عدد صفر = خاموش‌کردن بروزرسانی خودکار آن بخش.</p>
             <div class="purge-grid">
                 @foreach (array_keys(\App\Models\ChatSetting::POLL_COLUMNS) as $scope)
-                    @php($pollLabel = ['private' => 'گفتگوی خصوصی', 'group' => 'گروه‌ها', 'channel' => 'کانال‌ها', 'sidebar' => 'فهرست کنار صفحه'][$scope])
+                    @php($pollLabel = ['private' => 'گفتگوی خصوصی', 'group' => 'گروه‌ها', 'channel' => 'کانال‌ها', 'sidebar' => 'منوها (فهرست کنار صفحه)'][$scope])
                     <label class="field" wire:key="poll-{{ $scope }}">
                         <span>{{ $pollLabel }} (ثانیه)</span>
                         <input class="input" type="number" min="{{ \App\Models\ChatSetting::POLL_MIN }}" max="{{ \App\Models\ChatSetting::POLL_MAX }}" wire:model="pollSeconds.{{ $scope }}" dir="ltr">
@@ -76,7 +76,7 @@
                     @error('purgeEvery')<small class="error">{{ $message }}</small>@enderror
                 </label>
             </div>
-            <p class="hint">ساعت فعلی سرور: <span dir="ltr">{{ now()->format('Y/m/d H:i') }} ({{ config('app.timezone') }})</span> — زمان بالا با همین ساعت حساب می‌شود.</p>
+            <p class="hint">ساعت فعلی به وقت ایران: <span dir="ltr">{{ \App\Support\ChatTime::now() }} ({{ \App\Support\ChatTime::TIMEZONE }})</span> — زمان بالا را هم به همین ساعت وارد کن.</p>
 
             <div class="setting-row">
                 <div><strong>نمایش شمارندهٔ زمان به همه</strong><p>نواری بالای صفحه که می‌گوید چقدر تا پاک‌شدن پیام‌ها مانده است.</p></div>

@@ -3,10 +3,12 @@
 namespace App\Livewire\Concerns;
 
 use App\Support\ChatAccess;
+use App\Support\ChatEmojiCatalog;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
 /**
- * Shared composer state (text, attachment, emoji picker, reply) for direct, group and channel chats.
+ * Shared composer state (text, attachment, reply) for direct, group and channel chats.
+ * The emoji picker lives in the browser (Alpine); it only reads the catalog from here.
  * The using component must also `use WithFileUploads` and implement messageScope() and chatScope().
  */
 trait ComposesMessages
@@ -17,10 +19,6 @@ trait ComposesMessages
 
     /** Id of the message being answered (set from the browser when "reply" is pressed). */
     public ?int $replyingToId = null;
-
-    public bool $emojiPickerOpen = false;
-
-    public int $emojiCategory = 0;
 
     /** Messages of the conversation/group/channel this composer writes to (already authorised). */
     abstract protected function messageScope(): HasMany;
@@ -34,29 +32,6 @@ trait ComposesMessages
         return ChatAccess::canSend(auth()->user(), $this->chatScope());
     }
 
-    public function toggleEmojiPicker(): void
-    {
-        $this->emojiPickerOpen = ! $this->emojiPickerOpen;
-    }
-
-    public function selectEmojiCategory(int $index): void
-    {
-        if (array_key_exists($index, $this->emojiCategories())) {
-            $this->emojiCategory = $index;
-        }
-    }
-
-    public function addEmoji(string $emoji): void
-    {
-        foreach ($this->emojiCategories() as $category) {
-            if (in_array($emoji, $category['items'], true)) {
-                $this->message .= $emoji;
-
-                return;
-            }
-        }
-    }
-
     public function removeAttachment(): void
     {
         $this->reset('attachment');
@@ -67,9 +42,10 @@ trait ComposesMessages
         $this->reset('replyingToId');
     }
 
+    /** @return array<int, array{name: string, icon: string, items: array<int, string>}> */
     protected function emojiCategories(): array
     {
-        return require resource_path('data/chat-emojis.php');
+        return ChatEmojiCatalog::categories();
     }
 
     /** The reply target, but only if it really belongs to this conversation/group. */
@@ -124,7 +100,7 @@ trait ComposesMessages
     /** Clears the composer and tells the message list to refresh right away (no waiting for the poll). */
     protected function resetComposer(): void
     {
-        $this->reset('message', 'attachment', 'emojiPickerOpen', 'replyingToId');
+        $this->reset('message', 'attachment', 'replyingToId');
         $this->dispatch('message-sent');
     }
 }

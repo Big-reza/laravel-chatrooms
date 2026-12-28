@@ -5,6 +5,8 @@ namespace App\Livewire\Chat;
 use App\Livewire\Concerns\ComposesMessages;
 use App\Models\Conversation;
 use App\Models\User;
+use App\Models\UserBlock;
+use App\Support\ChatAccess;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Livewire\Attributes\Locked;
 use Livewire\Component;
@@ -32,6 +34,12 @@ class Show extends Component
 
     public function sendMessage(): void
     {
+        if ($this->isBlockedBetween()) {
+            $this->addError('message', 'با توجه به بلاک بودن، ارسال پیام در این گفتگو ممکن نیست.');
+
+            return;
+        }
+
         $payload = $this->composePayload();
         if ($payload === null) {
             return;
@@ -55,6 +63,38 @@ class Show extends Component
         return 'private';
     }
 
+    /** Block the other person; until unblocked, neither side can send a private message. */
+    public function blockUser(): void
+    {
+        abort_unless(ChatAccess::blockingEnabled(), 403);
+
+        UserBlock::query()->firstOrCreate([
+            'blocker_id' => auth()->id(),
+            'blocked_id' => $this->recipientId,
+        ]);
+
+        $this->dispatch('toast', message: 'کاربر بلاک شد.');
+    }
+
+    /** Remove the block this user set on the other person. */
+    public function unblockUser(): void
+    {
+        abort_unless(ChatAccess::blockingEnabled(), 403);
+
+        UserBlock::query()
+            ->where('blocker_id', auth()->id())
+            ->where('blocked_id', $this->recipientId)
+            ->delete();
+
+        $this->dispatch('toast', message: 'بلاک برداشته شد.');
+    }
+
+    /** True while a block between the two accounts stops this chat (off means the feature is disabled). */
+    private function isBlockedBetween(): bool
+    {
+        return ChatAccess::isBlockedBetween(auth()->user(), $this->recipientId);
+    }
+
     private function conversation(): Conversation
     {
         $conversation = Conversation::query()->findOrFail($this->conversationId);
@@ -67,11 +107,17 @@ class Show extends Component
     {
         $this->conversation();
         $recipient = User::query()->findOrFail($this->recipientId);
+        $blockFeatureEnabled = ChatAccess::blockingEnabled();
+        $blockedBetween = $this->isBlockedBetween();
+        $blockedByMe = $blockFeatureEnabled && auth()->user()->hasBlocked($this->recipientId);
 
         return view('livewire.chat.show', [
             'recipient' => $recipient,
-            'canSend' => $this->canSendNow(),
-            'emojiCategories' => $this->emojiPickerOpen ? $this->emojiCategories() : [],
+            'canSend' => ! $blockedBetween && $this->canSendNow(),
+            'blockFeatureEnabled' => $blockFeatureEnabled,
+            'blockedBetween' => $blockedBetween,
+            'blockedByMe' => $blockedByMe,
+            'emojiCategories' => $this->emojiCategories(),
         ])->layout('layouts.chat', ['title' => $recipient->name]);
     }
 }

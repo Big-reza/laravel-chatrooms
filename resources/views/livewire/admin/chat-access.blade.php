@@ -27,6 +27,17 @@
         @endforeach
     </div>
 
+    <h2 class="section-title">بلاک کردن کاربران</h2>
+    <div class="card switches">
+        <div class="setting-row" wire:key="block-feature">
+            <div>
+                <strong>امکان بلاک کردن برای همه</strong>
+                <p>وقتی روشن است، هر کاربر می‌تواند در گفتگوی خصوصی طرف مقابل را بلاک کند یا بلاک را بردارد. وقتی خاموش است، بلاک‌ها اثری ندارند.</p>
+            </div>
+            <button type="button" class="switch {{ $blockEnabled ? 'on' : '' }}" role="switch" aria-checked="{{ $blockEnabled ? 'true' : 'false' }}" aria-label="امکان بلاک کردن کاربران" wire:click="toggleBlocking"><span></span></button>
+        </div>
+    </div>
+
     <h2 class="section-title">محدودیت هر کاربر</h2>
     <div class="search search-inline access-search">
         <input type="search" wire:model.live.debounce.300ms="search" placeholder="جستجوی نام یا ایمیل" aria-label="جستجو">

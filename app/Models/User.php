@@ -149,4 +149,22 @@ class User extends Authenticatable
     {
         return $this->hasMany(ChatRestriction::class);
     }
+
+    /** Blocks this account made against other accounts. */
+    public function blocks(): HasMany
+    {
+        return $this->hasMany(UserBlock::class, 'blocker_id');
+    }
+
+    /** Blocks other accounts made against this one. */
+    public function blockedBy(): HasMany
+    {
+        return $this->hasMany(UserBlock::class, 'blocked_id');
+    }
+
+    /** True when this account has blocked $userId. */
+    public function hasBlocked(int $userId): bool
+    {
+        return $this->blocks()->where('blocked_id', $userId)->exists();
+    }
 }

@@ -1,5 +1,6 @@
-// Composer helpers used by the Alpine attributes in livewire/chat/_composer.blade.php:
+// Composer helpers used by the Alpine attributes in livewire/chat/composer.blade.php:
 //  - ChatRoom.send(): shows the message instantly, then sends it to the server
+//  - ChatRoom.addEmoji() / emojiUrl(): local emoji picker, no server round trip
 //  - drafts: unsent text survives a reload / navigation
 (() => {
     const ChatRoom = (window.ChatRoom = window.ChatRoom || {});
@@ -52,15 +53,49 @@
         box.focus();
     };
 
-    // Plain text goes out "optimistically": the bubble appears at once and the textarea is free
-    // again while the request is still travelling. Files / errors fall back to the normal path.
-    ChatRoom.send = (box, wire, reply) => {
+    // Local SVG path of one emoji: public/emojis/twemoji/<codepoints>.svg (variation selectors dropped).
+    const emojiCache = new Map();
+
+    ChatRoom.emojiUrl = (emoji) => {
+        if (!emoji) return '';
+        if (emojiCache.has(emoji)) return emojiCache.get(emoji);
+
+        const parts = [];
+
+        for (const char of emoji) {
+            const codepoint = char.codePointAt(0);
+            if (codepoint !== 0xfe0f) parts.push(codepoint.toString(16));
+        }
+
+        const base = document.documentElement.dataset.emojiBase || '/emojis/twemoji';
+        const url = `${base}/${parts.join('-')}.svg`;
+        emojiCache.set(emoji, url);
+
+        return url;
+    };
+
+    // Insert an emoji at the caret and let wire:model pick it up (no request needed).
+    ChatRoom.addEmoji = (box, emoji) => {
+        if (!box || !emoji) return;
+
+        const start = box.selectionStart ?? box.value.length;
+        const end = box.selectionEnd ?? box.value.length;
+
+        box.setRangeText(emoji, start, end, 'end');
+        box.dispatchEvent(new Event('input', { bubbles: true }));
+        ChatRoom.saveDraft(box);
+        box.focus();
+    };
+
+    // Every message goes out "optimistically": the bubble appears at once (with a file preview
+    // for attachments) and the composer is free again while the request is still travelling.
+    ChatRoom.send = (box, wire, reply, file = null) => {
         const text = box.value.trim();
-        const hasFile = Boolean(wire.attachment);
+        const hasFile = Boolean(wire.attachment || file);
 
         if (text === '' && !hasFile) return;
 
-        if (hasFile || text.length > 10000) {
+        if (text.length > 10000) {
             wire.sendMessage();
             return;
         }
@@ -71,23 +106,26 @@
             text,
             time: clock(),
             reply: reply ? { name: reply.name, text: reply.text } : null,
+            file: file ? { name: file.name, type: file.type, url: file.url } : null,
         });
 
         const request = wire.sendMessage();
         box.value = '';
         storage.clear();
 
-        // The server kept the text (validation / permission error): undo and give the text back.
+        // The server kept the text or the file (validation / permission error): undo and give the text back.
+        const failed = () => (text === '' ? Boolean(wire.attachment) : wire.message === text);
+
         const restore = () => {
             if (shown) ChatRoom.dropPending();
-            if (!box.value) {
+            if (text !== '' && !box.value) {
                 box.value = text;
                 ChatRoom.saveDraft(box);
             }
         };
 
         Promise.resolve(request)
-            .then(() => { if (wire.message === text) restore(); })
+            .then(() => { if (failed()) restore(); })
             .catch(restore);
     };
 })();

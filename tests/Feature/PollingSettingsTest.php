@@ -70,6 +70,22 @@ test('zero turns the automatic refresh of that part off', function () {
         ->assertDontSee('wire:poll', false);
 });
 
+test('turning polling off stops an already open list on its next poll', function () {
+    $admin = User::factory()->create();
+    Access::makeAdmin($admin);
+    $this->actingAs($admin);
+
+    $channel = Channel::query()->create(['created_by' => $admin->id, 'name' => 'خبر']);
+    $channel->members()->sync([$admin->id]);
+
+    $component = Livewire::test(ChannelMessages::class, ['channelId' => $channel->id])
+        ->assertSee('wire:poll.3s', false);
+
+    ChatSetting::current()->update(['poll_channel' => 0]);
+
+    $component->call('poll')->assertDontSee('wire:poll', false);
+});
+
 test('a user without the settings permission cannot change the polling interval', function () {
     Access::syncDefaults();
     $moderator = User::factory()->create();

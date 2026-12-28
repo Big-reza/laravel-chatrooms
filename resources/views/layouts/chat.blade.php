@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="{{ str_replace('_', '-', app()->getLocale()) }}" dir="rtl">
+<html lang="{{ str_replace('_', '-', app()->getLocale()) }}" dir="rtl" data-emoji-base="{{ asset('emojis/twemoji') }}">
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -49,7 +49,7 @@
             <div class="purge-banner" data-purge-at="{{ $purge->purge_at->toIso8601String() }}" role="status">
                 <span aria-hidden="true">⏳</span>
                 <span>همهٔ پیام‌ها پاک می‌شوند — <b data-purge-left>…</b> مانده است</span>
-                <small>({{ $purge->purge_at->format('Y/m/d H:i') }})</small>
+                <small>({{ \App\Support\ChatTime::dateTime($purge->purge_at) }})</small>
                 <button class="purge-close" type="button" data-purge-close aria-label="بستن شمارنده" title="بستن">×</button>
             </div>
         @endif
