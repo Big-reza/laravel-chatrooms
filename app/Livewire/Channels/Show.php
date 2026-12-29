@@ -128,6 +128,27 @@ class Show extends Component
         $this->dispatch('toast', message: 'عضو جدید اضافه شد.');
     }
 
+    /** Main-admin only: adds every active user who is not a member yet; current members stay as they are. */
+    public function addAllMembers(): void
+    {
+        $channel = $this->channel();
+        abort_unless(auth()->user()->hasRole('admin'), 403);
+
+        $ids = User::query()
+            ->where('is_active', true)
+            ->whereNotIn('id', $channel->members()->select('users.id'))
+            ->pluck('id');
+
+        if ($ids->isEmpty()) {
+            $this->dispatch('toast', message: 'همهٔ کاربران از قبل عضو هستند.');
+
+            return;
+        }
+
+        $channel->members()->syncWithoutDetaching($ids->all());
+        $this->dispatch('toast', message: 'بقیهٔ کاربران به کانال اضافه شدند.');
+    }
+
     public function removeMember(int $userId): void
     {
         $channel = $this->channel();

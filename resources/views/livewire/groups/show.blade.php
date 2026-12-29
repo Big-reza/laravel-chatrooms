@@ -79,6 +79,11 @@
                         </label>
                         <button type="submit" class="btn btn-primary btn-sm">افزودن</button>
                     </form>
+                    @if (auth()->user()->hasRole('admin') && $invitable->isNotEmpty())
+                        <div class="drawer-block">
+                            <button type="button" class="btn btn-ghost btn-sm" wire:click="addAllMembers" wire:confirm="همهٔ کاربرانی که عضو گروه نیستند به گروه اضافه شوند؟">افزودن همه</button>
+                        </div>
+                    @endif
                 @endif
 
                 <div class="drawer-block drawer-danger">
