@@ -50,6 +50,8 @@ class Sidebar extends Component
 
     public array $groupMembers = [];
 
+    public array $channelMembers = [];
+
     public string $memberSearch = '';
 
     /** "scope-targetId" => last message id the user has read; filled on every render. */
@@ -85,7 +87,7 @@ class Sidebar extends Component
     public function startCreateChannel(): void
     {
         abort_unless(auth()->user()->canCreateChannels(), 403);
-        $this->reset('channelName', 'channelDescription');
+        $this->reset('channelName', 'channelDescription', 'channelMembers', 'memberSearch');
         $this->resetValidation();
         $this->creating = false;
         $this->tab = 'channels';
@@ -105,15 +107,19 @@ class Sidebar extends Component
         $data = $this->validate([
             'channelName' => ['required', 'string', 'min:2', 'max:100'],
             'channelDescription' => ['nullable', 'string', 'max:255'],
+            'channelMembers' => ['array', 'max:200'],
+            'channelMembers.*' => ['integer', Rule::exists('users', 'id')->where('is_active', true)],
         ], [], ['channelName' => 'نام کانال', 'channelDescription' => 'توضیح کانال']);
 
-        $channel = DB::transaction(function () use ($me, $data): Channel {
+        $memberIds = collect($data['channelMembers'] ?? [])->map(fn ($id) => (int) $id)->push((int) $me->id)->unique()->values()->all();
+
+        $channel = DB::transaction(function () use ($me, $data, $memberIds): Channel {
             $channel = Channel::query()->create([
                 'created_by' => $me->id,
                 'name' => trim($data['channelName']),
                 'description' => filled($data['channelDescription'] ?? null) ? trim($data['channelDescription']) : null,
             ]);
-            $channel->members()->sync([$me->id]);
+            $channel->members()->sync($memberIds);
 
             return $channel;
         });
@@ -142,6 +148,30 @@ class Sidebar extends Component
         });
 
         $this->redirectRoute('groups.show', ['group' => $group->id]);
+    }
+
+    /** Main-admin shortcut: tick every active user (except me) in the new-group form. */
+    public function selectAllGroupMembers(): void
+    {
+        abort_unless(auth()->user()->hasRole('admin'), 403);
+        $this->groupMembers = User::query()
+            ->whereKeyNot(auth()->id())
+            ->where('is_active', true)
+            ->pluck('id')
+            ->map(fn ($id) => (int) $id)
+            ->all();
+    }
+
+    /** Main-admin shortcut: tick every active user (except me) in the new-channel form. */
+    public function selectAllChannelMembers(): void
+    {
+        abort_unless(auth()->user()->hasRole('admin'), 403);
+        $this->channelMembers = User::query()
+            ->whereKeyNot(auth()->id())
+            ->where('is_active', true)
+            ->pluck('id')
+            ->map(fn ($id) => (int) $id)
+            ->all();
     }
 
     /** Called by wire:poll. Re-renders only when a chat, group or user actually changed. */
@@ -288,7 +318,7 @@ class Sidebar extends Component
                 ->get();
         }
 
-        if ($this->creating) {
+        if ($this->creating || $this->creatingChannel) {
             $candidates = User::query()
                 ->whereKeyNot($myId)
                 ->where('is_active', true)

@@ -36,6 +36,9 @@
                     @endforelse
                 </div>
                 @error('groupMembers.*')<small class="error">{{ $message }}</small>@enderror
+                @if (auth()->user()->hasRole('admin'))
+                    <button type="button" class="btn btn-ghost btn-sm" wire:click="selectAllGroupMembers">افزودن همه</button>
+                @endif
             </div>
             <div class="actions">
                 <button type="button" class="btn btn-ghost" wire:click="cancelCreate">انصراف</button>
@@ -55,6 +58,25 @@
                 <input class="input" wire:model="channelDescription" maxlength="255">
                 @error('channelDescription')<small class="error">{{ $message }}</small>@enderror
             </label>
+            <div class="field">
+                <span>اعضا</span>
+                <input class="input" type="search" wire:model.live.debounce.250ms="memberSearch" placeholder="جستجوی کاربر">
+                <div class="pick-list">
+                    @forelse ($candidates as $candidate)
+                        <label class="pick" wire:key="channel-pick-{{ $candidate->id }}">
+                            <input type="checkbox" value="{{ $candidate->id }}" wire:model="channelMembers">
+                            <x-avatar :user="$candidate" size="sm" />
+                            <span>{{ $candidate->name }}</span>
+                        </label>
+                    @empty
+                        <p class="hint">کاربری پیدا نشد.</p>
+                    @endforelse
+                </div>
+                @error('channelMembers.*')<small class="error">{{ $message }}</small>@enderror
+                @if (auth()->user()->hasRole('admin'))
+                    <button type="button" class="btn btn-ghost btn-sm" wire:click="selectAllChannelMembers">افزودن همه</button>
+                @endif
+            </div>
             <p class="hint">کانال عمومی است؛ همه پیام‌ها را می‌خوانند و اعضا می‌نویسند.</p>
             <div class="actions">
                 <button type="button" class="btn btn-ghost" wire:click="cancelCreateChannel">انصراف</button>
