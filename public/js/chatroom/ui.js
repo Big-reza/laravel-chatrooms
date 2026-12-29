@@ -52,6 +52,21 @@ document.addEventListener('click', (event) => {
     try { localStorage.setItem('theme', next); } catch { /* private mode */ }
 });
 
+// Show/hide password button in auth forms.
+document.addEventListener('click', (event) => {
+    const button = event.target.closest('[data-pass-toggle]');
+    if (!button) return;
+
+    const input = document.querySelector(button.dataset.passToggle);
+    if (!input) return;
+
+    const show = input.type === 'password';
+    input.type = show ? 'text' : 'password';
+    button.classList.toggle('is-on', show);
+    button.setAttribute('aria-pressed', show ? 'true' : 'false');
+    button.setAttribute('aria-label', show ? 'پنهان کردن رمز عبور' : 'نمایش رمز عبور');
+});
+
 // Toasts: window.toast('text') or a Livewire `toast` event with a `message` param.
 const showToast = (message) => {
     const host = document.querySelector('[data-toast-host]');
